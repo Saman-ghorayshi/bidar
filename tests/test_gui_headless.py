@@ -39,11 +39,16 @@ class FakeWorker:
     def __init__(self, script):
         self.script = list(script)
         self.token = "t" * 48
+        self.cleared_pins = []
 
     def poll(self):
         if len(self.script) > 1:
             return self.script.pop(0)
         return self.script[0]
+
+    def clear_alert(self, gate_pin=None):
+        self.cleared_pins.append(gate_pin)
+        return True
 
 
 class FakePlayer:
@@ -57,10 +62,13 @@ def _relay_cfg(tmp_path):
     cfg = Config()
     cfg.worker_url = "https://worker.example"
     cfg.worker_token = "x" * 48
+    cfg.alarm_pin = ""
     return cfg
 
 
-def test_relay_service_plays_and_stops_on_thief_alert(tmp_path):
+def test_relay_service_plays_and_stops_on_thief_alert(tmp_path, monkeypatch):
+    import battery_notifier.gui.services as svc_mod
+    monkeypatch.setattr(svc_mod, "RELAY_POLL_INTERVAL", 0.05)
     cfg = _relay_cfg(tmp_path)
     bus = StatusBus()
     player = FakePlayer()
@@ -70,18 +78,52 @@ def test_relay_service_plays_and_stops_on_thief_alert(tmp_path):
     ])
     svc = RelayService(cfg, bus, worker=worker, player=player)
     svc.start()
-    deadline = time.time() + 8
+    deadline = time.time() + 5
     while time.time() < deadline and "play" not in player.calls:
-        time.sleep(0.05)
+        time.sleep(0.02)
     # force loop to see the cleared state on its next poll
     while time.time() < deadline and "stop" not in player.calls:
-        time.sleep(0.05)
+        time.sleep(0.02)
     svc.stop()
     svc.join(timeout=5)
     assert "play" in player.calls, f"alarm never played: {player.calls}"
     assert "stop" in player.calls, "alarm never stopped"
     snap = bus.snapshot()
     assert snap["relay"]["last_alert"].startswith("THIEF_ALERT")
+
+
+def test_relay_service_thief_alert_spawns_gate_and_clears_with_pin(tmp_path, monkeypatch):
+    """Regression: RelayService.run() imported .guardlock/.alarm_gate and read self.worker."""
+    import battery_notifier.gui.services as svc_mod
+    import battery_notifier.alarm_gate as alarm_gate
+    import battery_notifier.guardlock as guardlock
+
+    monkeypatch.setattr(svc_mod, "RELAY_POLL_INTERVAL", 0.05)
+    released = []
+
+    class FakeProc:
+        def wait(self):
+            return 0
+
+    monkeypatch.setattr(alarm_gate, "spawn_gate", lambda pin: FakeProc())
+    monkeypatch.setattr(guardlock, "release", lambda app_dir, name: released.append(name))
+
+    cfg = _relay_cfg(tmp_path)
+    cfg.alarm_pin = "4321"
+    bus = StatusBus()
+    player = FakePlayer()
+    worker = FakeWorker([{"ok": True, "alert_active": 1, "alert_type": "THIEF_ALERT"}])
+    svc = RelayService(cfg, bus, worker=worker, player=player)
+    svc.start()
+    deadline = time.time() + 5
+    while time.time() < deadline and not worker.cleared_pins:
+        time.sleep(0.02)
+    svc.stop()
+    svc.join(timeout=5)
+    assert worker.cleared_pins == ["4321"]
+    assert released == ["gate.lock"]
+    assert "stop" in player.calls
+    assert bus.snapshot()["relay"]["error"] == ""
 
 
 def test_relay_service_no_worker_url_fails_fast():

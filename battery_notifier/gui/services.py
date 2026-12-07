@@ -132,13 +132,13 @@ class RelayService(threading.Thread):
                             # the PIN only from unrecognized faces; success
                             # silences + clears with the PIN as proof.
                             if getattr(self.cfg, "alarm_pin", ""):
-                                from . import guardlock
-                                from .alarm_gate import spawn_gate
+                                from .. import guardlock
+                                from ..alarm_gate import spawn_gate
                                 gate_proc = spawn_gate(self.cfg.alarm_pin)
                                 if gate_proc is not None:
-                                    from battery_notifier.config import APP_DIR as _APP_DIR
+                                    from ..config import APP_DIR as _APP_DIR
                                     cfg_ref = self.cfg
-                                    worker_ref = self.worker
+                                    worker_ref = worker
 
                                     def gui_gate_watch(proc=gate_proc):
                                         ok = proc.wait() == 0
