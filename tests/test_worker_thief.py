@@ -6,6 +6,15 @@ from battery_notifier.config import Config
 from battery_notifier.battery import BatteryInfo
 
 
+@pytest.fixture(autouse=True)
+def _mock_hardware_and_network(monkeypatch):
+    """Avoid real WMI/proxy scans or spawning alarm_gate processes during unit tests."""
+    monkeypatch.setattr("battery_notifier.connection._get_local_ip", lambda: "192.168.1.42")
+    monkeypatch.setattr("battery_notifier.connection._detect_vpn", lambda *a, **kw: (False, None))
+    monkeypatch.setattr("battery_notifier.connection._detect_local_proxy", lambda: None)
+    monkeypatch.setattr("battery_notifier.alarm_gate.spawn_gate", lambda pin: None)
+
+
 @pytest.fixture
 def mock_config():
     cfg = Config()
@@ -175,6 +184,46 @@ def test_worker_network_error_handling(mock_requests, mock_config):
     # v2.6 route fallback: both routes fail, so the error is the wrapped
     # connection failure (was the bare str(e) before the fallback existed).
     assert wc.poll() == {"ok": False, "error": "connection_failed: network error"}
+
+
+@patch("battery_notifier.worker_client.requests")
+def test_worker_proxy_falls_back_to_explicit_direct(mock_requests):
+    """When configured proxy fails, fallback must pass explicit direct dict (not None)."""
+    from battery_notifier.worker_client import WorkerClient
+
+    cfg = Config()
+    cfg.proxy_url = "http://127.0.0.1:10809"
+
+    ok_resp = MagicMock()
+    ok_resp.status_code = 200
+    ok_resp.json.return_value = {"ok": True, "alert_active": 0}
+    mock_requests.get.side_effect = [Exception("proxy down"), ok_resp]
+
+    wc = WorkerClient("https://test.example.com", token="mytoken", config=cfg)
+    assert wc.poll()["ok"] is True
+    assert mock_requests.get.call_count == 2
+    assert mock_requests.get.call_args_list[0].kwargs["proxies"] == {
+        "http": "http://127.0.0.1:10809",
+        "https": "http://127.0.0.1:10809",
+    }
+    assert mock_requests.get.call_args_list[1].kwargs["proxies"] == {"http": None, "https": None}
+    assert wc._proxies == {"http": None, "https": None}
+
+
+@patch("battery_notifier.worker_client.requests")
+def test_worker_direct_opt_out_never_falls_back_to_proxy(mock_requests):
+    """Explicit proxy_url='direct' tries only explicit direct and never retries via proxy."""
+    from battery_notifier.worker_client import WorkerClient
+
+    cfg = Config()
+    cfg.proxy_url = "direct"
+    mock_requests.get.side_effect = Exception("direct failed")
+
+    wc = WorkerClient("https://test.example.com", token="mytoken", config=cfg)
+    res = wc.poll()
+    assert res["ok"] is False
+    assert mock_requests.get.call_count == 1
+    assert mock_requests.get.call_args.kwargs["proxies"] == {"http": None, "https": None}
 
 
 # ---------------------------------------------------------------------------
