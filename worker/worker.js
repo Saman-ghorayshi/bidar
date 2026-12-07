@@ -410,9 +410,17 @@ async function handleClearAlert(request, db, user) {
     // fullscreen gate). A thief holding the laptop has the token but not
     // the PIN. The other paired device clears freely, as always.
     const gatePin = typeof body.gate_pin === "string" ? body.gate_pin : "";
-    if (!(gatePin && user.alarm_pin_hash && timingSafeEqual(await sha256(gatePin), user.alarm_pin_hash))) {
+    if (!gatePin || !user.alarm_pin_hash) {
       return json({ ok: false, error: "origin_cannot_clear" }, 403);
     }
+    const pfKey = `pin:${user.user_id}:${Math.floor(now() / RATE_LIMIT_WINDOW)}`;
+    if (!(await checkD1Shield(db, pfKey, PASS_MAX))) {
+      return json({ ok: false, error: "rate_limited" }, 429);
+    }
+    if (!timingSafeEqual(await sha256(gatePin), user.alarm_pin_hash)) {
+      return json({ ok: false, error: "origin_cannot_clear" }, 403);
+    }
+    await clearD1Shield(db, pfKey);
   }
   await db.prepare(
     "UPDATE users SET alert_active = 0, alert_type = '', last_seen = ? WHERE user_id = ?"
@@ -466,6 +474,41 @@ async function handlePoll(request, db, env, ctx, user) {
 // The pass is the second factor for the dangerous direction: arming is free,
 // disarming (from any device) needs it. Only the sha256 lands in D1.
 
+async function checkD1Shield(db, pfKey, max = PASS_MAX) {
+  try {
+    await db.prepare(
+      `INSERT INTO pair_fails (ip_window, fails, ts) VALUES (?, 1, ?)
+       ON CONFLICT (ip_window) DO UPDATE SET fails = fails + 1`
+    ).bind(pfKey, now()).run();
+    const { results } = await db.prepare(
+      "SELECT fails FROM pair_fails WHERE ip_window = ?"
+    ).bind(pfKey).all();
+    return (results[0]?.fails || 0) <= max;
+  } catch (e) {
+    console.error("shield error:", e.message); // fail open, like pair-link
+    return true;
+  }
+}
+
+async function clearD1Shield(db, pfKey) {
+  try {
+    await db.prepare("DELETE FROM pair_fails WHERE ip_window = ?").bind(pfKey).run();
+  } catch (_) {}
+}
+
+async function verifyDisarmPass(db, user, pass, missingError = "pass_required") {
+  const pfKey = `pass:${user.user_id}:${Math.floor(now() / RATE_LIMIT_WINDOW)}`;
+  if (!(await checkD1Shield(db, pfKey, PASS_MAX))) {
+    return json({ ok: false, error: "rate_limited" }, 429);
+  }
+  if (!pass) return json({ ok: false, error: missingError }, 401);
+  if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
+    return json({ ok: false, error: "invalid_pass" }, 401);
+  }
+  await clearD1Shield(db, pfKey);
+  return null;
+}
+
 // v2.6: the alarm PIN's HASH syncs here when the owner changes the alarm
 // PIN locally. It exists ONLY so the fullscreen gate can clear its own
 // THIEF alert with the PIN as the proof -- the plaintext never travels.
@@ -477,11 +520,8 @@ async function handlePinSetup(request, db, user) {
   }
   if (user.armed || user.alert_active) {
     if (user.disarm_hash) {
-      const pass = (body.pass_code || "").trim();
-      if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-      if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
-        return json({ ok: false, error: "invalid_pass" }, 401);
-      }
+      const err = await verifyDisarmPass(db, user, (body.pass_code || "").trim());
+      if (err) return err;
     } else {
       return json({ ok: false, error: "locked_while_armed" }, 403);
     }
@@ -499,10 +539,8 @@ async function handlePassSetup(request, db, user) {
     return json({ ok: false, error: "invalid_pass" }, 400);
   }
   if (user.disarm_hash) {
-    if (!current) return json({ ok: false, error: "current_pass_required" }, 401);
-    if (!timingSafeEqual(await sha256(current), user.disarm_hash)) {
-      return json({ ok: false, error: "invalid_pass" }, 401);
-    }
+    const err = await verifyDisarmPass(db, user, current, "current_pass_required");
+    if (err) return err;
   }
   await db.prepare("UPDATE users SET disarm_hash = ? WHERE user_id = ?")
     .bind(await sha256(pass), user.user_id).run();
@@ -532,30 +570,8 @@ async function handleArm(request, db, user, env) {
       if (!okSig) return json({ ok: false, error: "invalid_sig" }, 401);
       await db.prepare("DELETE FROM arm_challenges WHERE user_id = ?").bind(user.user_id).run();
     } else if (user.disarm_hash) {
-      const minuteBucket = Math.floor(now() / RATE_LIMIT_WINDOW);
-      const pfKey = `pass:${user.user_id}:${minuteBucket}`;
-      try {
-        await db.prepare(
-          `INSERT INTO pair_fails (ip_window, fails, ts) VALUES (?, 1, ?)
-           ON CONFLICT (ip_window) DO UPDATE SET fails = fails + 1`
-        ).bind(pfKey, now()).run();
-        const { results } = await db.prepare(
-          "SELECT fails FROM pair_fails WHERE ip_window = ?"
-        ).bind(pfKey).all();
-        if ((results[0]?.fails || 0) > PASS_MAX) {
-          return json({ ok: false, error: "rate_limited" }, 429);
-        }
-      } catch (e) {
-        console.error("pass shield error:", e.message); // fail open, like pair-link
-      }
-      if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-      if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
-        return json({ ok: false, error: "invalid_pass" }, 401);
-      }
-      // Success: a legit owner must never be locked out by earlier probes
-      try {
-        await db.prepare("DELETE FROM pair_fails WHERE ip_window = ?").bind(pfKey).run();
-      } catch (_) {}
+      const err = await verifyDisarmPass(db, user, pass);
+      if (err) return err;
     } else {
       return json({ ok: false, error: "key_sig_required" }, 401);
     }
@@ -805,11 +821,8 @@ async function handleKeySetup(request, db, user) {
   // If a disarm pass is configured, enrolling OR replacing a key requires it;
   // otherwise a thief with the bearer token could enroll their own key and disarm.
   if (user.disarm_hash) {
-    const pass = (body.pass_code || "").trim();
-    if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-    if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
-      return json({ ok: false, error: "invalid_pass" }, 401);
-    }
+    const err = await verifyDisarmPass(db, user, (body.pass_code || "").trim());
+    if (err) return err;
   } else if (user.disarm_pubkey && (user.armed || user.alert_active)) {
     return json({ ok: false, error: "locked_while_armed" }, 403);
   }

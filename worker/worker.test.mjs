@@ -292,3 +292,40 @@ test("hash comparisons use timingSafeEqual rather than ===", async () => {
   assert.equal((await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: "0000" } })).status, 403);
   assert.equal((await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: "7788" } })).status, 200);
 });
+
+test("gate_pin and current_pass_code enforce D1 brute-force rate limit", async () => {
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const reg = await api(env, ctx, "POST", "/api/register", { body: { device_name: "laptop" } });
+  const token = reg.json.token;
+
+  assert.equal((await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "9999" } })).status, 200);
+  assert.equal((await api(env, ctx, "POST", "/api/alert", { token, body: { alert_type: "THIEF_ALERT" } })).status, 200);
+
+  let pinLimited = false;
+  for (let i = 0; i < 7; i++) {
+    const r = await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: `100${i}` } });
+    if (r.status === 429) {
+      pinLimited = true;
+      break;
+    }
+    assert.equal(r.status, 403);
+  }
+  assert.equal(pinLimited, true, "expected gate_pin brute-force to hit 429");
+
+  // current_pass_code rate limit
+  assert.equal((await api(env, ctx, "POST", "/api/pass/setup", { token, body: { pass_code: "secret-1" } })).status, 200);
+  let passLimited = false;
+  for (let i = 0; i < 7; i++) {
+    const r = await api(env, ctx, "POST", "/api/pass/setup", {
+      token,
+      body: { pass_code: "new-secret-2", current_pass_code: `wrong-${i}` },
+    });
+    if (r.status === 429) {
+      passLimited = true;
+      break;
+    }
+    assert.equal(r.status, 401);
+  }
+  assert.equal(passLimited, true, "expected current_pass_code brute-force to hit 429");
+});
