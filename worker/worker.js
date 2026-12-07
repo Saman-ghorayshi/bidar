@@ -462,6 +462,17 @@ async function handlePinSetup(request, db, user) {
   if (!pin || pin.length < 4 || pin.length > 16) {
     return json({ ok: false, error: "invalid_pin" }, 400);
   }
+  if (user.armed || user.alert_active) {
+    if (user.disarm_hash) {
+      const pass = (body.pass_code || "").trim();
+      if (!pass) return json({ ok: false, error: "pass_required" }, 401);
+      if (await sha256(pass) !== user.disarm_hash) {
+        return json({ ok: false, error: "invalid_pass" }, 401);
+      }
+    } else {
+      return json({ ok: false, error: "locked_while_armed" }, 403);
+    }
+  }
   await db.prepare("UPDATE users SET alarm_pin_hash = ? WHERE user_id = ?")
     .bind(await sha256(pin), user.user_id).run();
   return json({ ok: true });
@@ -778,13 +789,16 @@ async function handleKeySetup(request, db, user) {
   if (!/^A?[A-Za-z0-9+/]{100,180}={0,2}$/.test(pub) || pub.length < 100) {
     return json({ ok: false, error: "invalid_public_key" }, 400);
   }
-  // Replacing an existing key is a thief move unless you prove ownership
-  if (user.disarm_pubkey && user.disarm_hash) {
+  // If a disarm pass is configured, enrolling OR replacing a key requires it;
+  // otherwise a thief with the bearer token could enroll their own key and disarm.
+  if (user.disarm_hash) {
     const pass = (body.pass_code || "").trim();
     if (!pass) return json({ ok: false, error: "pass_required" }, 401);
     if (await sha256(pass) !== user.disarm_hash) {
       return json({ ok: false, error: "invalid_pass" }, 401);
     }
+  } else if (user.disarm_pubkey && (user.armed || user.alert_active)) {
+    return json({ ok: false, error: "locked_while_armed" }, 403);
   }
   await db.prepare("UPDATE users SET disarm_pubkey = ? WHERE user_id = ?")
     .bind(pub, user.user_id).run();

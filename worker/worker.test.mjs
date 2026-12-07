@@ -220,3 +220,59 @@ test("mixed auth (both disarm_hash and disarm_pubkey) allows biometric key_sig d
   const disarmPass = await api(env, ctx, "POST", "/api/arm", { token, body: { armed: 0, pass_code: "backup-pass-1" } });
   assert.equal(disarmPass.status, 200);
 });
+
+test("pin/setup is blocked while armed or THIEF_ALERT active unless disarm pass verified", async () => {
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const reg = await api(env, ctx, "POST", "/api/register", { body: { device_name: "laptop" } });
+  const token = reg.json.token;
+
+  assert.equal((await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "6969" } })).status, 200);
+  assert.equal((await api(env, ctx, "POST", "/api/alert", { token, body: { alert_type: "THIEF_ALERT" } })).status, 200);
+
+  // Thief with laptop token tries to overwrite alarm PIN and silence THIEF_ALERT
+  const overwrite = await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "1234" } });
+  assert.equal(overwrite.status, 403);
+  assert.equal(overwrite.json.error, "locked_while_armed");
+
+  const clearAttempt = await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: "1234" } });
+  assert.equal(clearAttempt.status, 403);
+  assert.equal(clearAttempt.json.error, "origin_cannot_clear");
+
+  // With disarm pass configured, pin change while armed still requires valid pass_code
+  assert.equal((await api(env, ctx, "POST", "/api/pass/setup", { token, body: { pass_code: "owner-pass" } })).status, 200);
+  const noPass = await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "1234" } });
+  assert.equal(noPass.status, 401);
+  const goodPass = await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "1234", pass_code: "owner-pass" } });
+  assert.equal(goodPass.status, 200);
+});
+
+test("key/setup requires pass_code whenever disarm_hash is set and locks while armed", async () => {
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const kp1 = await generateEcKeypair();
+  const kp2 = await generateEcKeypair();
+  const reg = await api(env, ctx, "POST", "/api/register", { body: { device_name: "laptop" } });
+  const token = reg.json.token;
+
+  // Pass-only account: attacker cannot enroll a rogue biometric key without pass_code
+  assert.equal((await api(env, ctx, "POST", "/api/pass/setup", { token, body: { pass_code: "owner-pass" } })).status, 200);
+  const rogueEnroll = await api(env, ctx, "POST", "/api/key/setup", { token, body: { public_key: kp1.pubB64 } });
+  assert.equal(rogueEnroll.status, 401);
+  assert.equal(rogueEnroll.json.error, "pass_required");
+
+  const ownerEnroll = await api(env, ctx, "POST", "/api/key/setup", {
+    token,
+    body: { public_key: kp1.pubB64, pass_code: "owner-pass" },
+  });
+  assert.equal(ownerEnroll.status, 200);
+
+  // Biometric-only account cannot have its key overwritten while armed
+  const reg2 = await api(env, ctx, "POST", "/api/register", { body: { device_name: "phone2" } });
+  const t2 = reg2.json.token;
+  assert.equal((await api(env, ctx, "POST", "/api/key/setup", { token: t2, body: { public_key: kp1.pubB64 } })).status, 200);
+  assert.equal((await api(env, ctx, "POST", "/api/arm", { token: t2, body: { armed: 1 } })).status, 200);
+  const swapArmed = await api(env, ctx, "POST", "/api/key/setup", { token: t2, body: { public_key: kp2.pubB64 } });
+  assert.equal(swapArmed.status, 403);
+  assert.equal(swapArmed.json.error, "locked_while_armed");
+});
