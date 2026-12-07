@@ -129,6 +129,8 @@ class Bridge:
         "escalate_minutes": (int, None),
     }
 
+    _SECRET_KEYS = ("telegram_token", "email_password", "admin_key", "socket_secret", "alarm_pin")
+
     def get_settings(self) -> dict:
         """Current config as a plain dict. Secrets are masked with __SET__
         so the browser never sees them; saving the mask keeps them intact."""
@@ -137,7 +139,7 @@ class Bridge:
         for key, (typ, _attr) in self._FIELDS.items():
             val = getattr(cfg, key)
             out[key] = val
-        for secret in ("telegram_token", "email_password", "admin_key", "socket_secret", "alarm_pin"):
+        for secret in self._SECRET_KEYS:
             if out.get(secret):
                 out[secret] = _MASK
         out["autostart"] = self._autostart_enabled()
@@ -176,8 +178,7 @@ class Bridge:
                     val = list(val or [])
             else:
                 # keep existing secret when the UI echoes the mask back
-                if key in ("telegram_token", "email_password", "admin_key", "socket_secret") \
-                        and val == _MASK:
+                if key in self._SECRET_KEYS and val == _MASK:
                     val = getattr(old_cfg, key, "")
                 val = "" if val is None else str(val)
             table[key] = val
@@ -193,9 +194,9 @@ class Bridge:
         # face-only (a stranger still cannot clear anything).
         new_pin = getattr(old_cfg, "alarm_pin", "") or ""
         prev = getattr(self, "_prev_alarm_pin", _MASK)
-        if new_pin and new_pin != _MASK and new_pin != prev:
+        if new_pin and new_pin != _MASK and new_pin != prev and old_cfg.worker_url and old_cfg.worker_token:
             try:
-                from .worker_client import WorkerClient
+                from ..worker_client import WorkerClient
                 worker = WorkerClient(old_cfg.worker_url, old_cfg.worker_token, old_cfg)
                 r = worker._post("/api/pin/setup", {"pin": new_pin})
                 log.info("alarm PIN synced to relay: %s", r.get("ok"))

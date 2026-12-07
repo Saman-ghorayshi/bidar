@@ -217,18 +217,39 @@ def test_settings_preserve_comments(bridge_env):
 
 def test_get_settings_masks_secrets_and_save_keeps_them(bridge_env):
     bridge, mgr, path = bridge_env
-    bridge.save_settings({"telegram_token": "SECRET123", "admin_key": "ADMINKEY99"})
+    bridge.save_settings({
+        "telegram_token": "SECRET123",
+        "admin_key": "ADMINKEY99",
+        "alarm_pin": "9876",
+    })
     got = bridge.get_settings()["settings"]
     assert got["telegram_token"] == _MASK
     assert got["admin_key"] == _MASK
+    assert got["alarm_pin"] == _MASK
 
     # UI echoes the mask back -> underlying secret survives
-    bridge.save_settings({"telegram_token": _MASK})
-    assert Config.load(path).telegram_token == "SECRET123"
+    bridge.save_settings({"telegram_token": _MASK, "alarm_pin": _MASK})
+    loaded = Config.load(path)
+    assert loaded.telegram_token == "SECRET123"
+    assert loaded.alarm_pin == "9876"
 
     # explicit overwrite works too
     bridge.save_settings({"telegram_token": "NEW"})
     assert Config.load(path).telegram_token == "NEW"
+
+
+def test_save_settings_syncs_alarm_pin_to_worker(bridge_env, monkeypatch):
+    """Regression: Bridge.save_settings() imported .worker_client instead of ..worker_client."""
+    bridge, mgr, path = bridge_env
+    mgr.cfg.worker_url = "https://worker.example"
+    mgr.cfg.worker_token = "tok" * 16
+    posted = []
+    monkeypatch.setattr(
+        "battery_notifier.worker_client.WorkerClient._post",
+        lambda self, endpoint, payload: posted.append((endpoint, payload)) or {"ok": True},
+    )
+    bridge.save_settings({"alarm_pin": "5432"})
+    assert posted == [("/api/pin/setup", {"pin": "5432"})]
 
 
 def test_get_state_via_bridge(bridge_env):
