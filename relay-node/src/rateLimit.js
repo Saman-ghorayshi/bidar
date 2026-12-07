@@ -22,12 +22,21 @@ async function initRateLimit() {
 }
 
 // ---- in-memory fallback (single instance) ----
+const MAX_BUCKETS = 5000;
 const buckets = new Map();
 
 function memoryCheck(key, max) {
   const t = now();
   const bucket = buckets.get(key);
   if (!bucket || t - bucket.window_start > config.rateWindowSec) {
+    if (!bucket && buckets.size >= MAX_BUCKETS) {
+      for (const [k, v] of buckets) {
+        if (t - v.window_start > config.rateWindowSec * 2) buckets.delete(k);
+      }
+      if (buckets.size >= MAX_BUCKETS) {
+        buckets.delete(buckets.keys().next().value);
+      }
+    }
     buckets.set(key, { window_start: t, count: 1 });
     return true;
   }

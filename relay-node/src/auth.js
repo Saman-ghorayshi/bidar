@@ -21,6 +21,8 @@ async function purgeExpired(client) {
 // an in-memory deny-set: instant 403 "denied", zero DB hits.
 const AUTH_FAIL_LIMIT = config.authFailLimit;
 const FAIL_WINDOW = 3600;
+const MAX_AUTH_FAIL_ENTRIES = 2000;
+const MAX_DENIED_TOKENS = 2000;
 const authFails = new Map();   // tokenHash -> { count, windowStart }
 const deniedTokens = new Set();
 
@@ -28,11 +30,25 @@ function noteAuthFail(tokenHash) {
   const t = now();
   let f = authFails.get(tokenHash);
   if (!f || t - f.windowStart > FAIL_WINDOW) {
+    if (!f && authFails.size >= MAX_AUTH_FAIL_ENTRIES) {
+      for (const [k, v] of authFails) {
+        if (t - v.windowStart > FAIL_WINDOW) authFails.delete(k);
+      }
+      if (authFails.size >= MAX_AUTH_FAIL_ENTRIES) {
+        authFails.delete(authFails.keys().next().value);
+      }
+    }
     f = { count: 0, windowStart: t };
     authFails.set(tokenHash, f);
   }
   f.count++;
-  if (f.count >= AUTH_FAIL_LIMIT) deniedTokens.add(tokenHash);
+  if (f.count >= AUTH_FAIL_LIMIT) {
+    if (deniedTokens.size >= MAX_DENIED_TOKENS && !deniedTokens.has(tokenHash)) {
+      deniedTokens.delete(deniedTokens.values().next().value);
+    }
+    deniedTokens.add(tokenHash);
+    authFails.delete(tokenHash);
+  }
 }
 
 async function authUser(req, res, next) {
@@ -76,4 +92,4 @@ async function adminAuth(req, res, next) {
   next();
 }
 
-module.exports = { authUser, adminAuth, purgeExpired, config };
+module.exports = { authUser, adminAuth, purgeExpired, config, noteAuthFail, _state: { authFails, deniedTokens, MAX_AUTH_FAIL_ENTRIES, MAX_DENIED_TOKENS } };
