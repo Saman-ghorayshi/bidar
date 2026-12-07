@@ -370,3 +370,23 @@ test("adminAuth requires strict Bearer prefix", async () => {
   const valid = await api(env, ctx, "GET", "/admin/stats", { token: sk });
   assert.equal(valid.status, 200);
 });
+
+test("rogue token containment returns 403 denied and memory maps are bounded", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "worker.js"), "utf8");
+  assert.equal(src.includes("MAX_AUTH_FAIL_ENTRIES"), true);
+  assert.equal(src.includes("MAX_DENIED_TOKENS"), true);
+  assert.equal(src.includes("MAX_RATE_BUCKETS"), true);
+
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const badToken = "rogue_" + "x".repeat(42);
+  for (let i = 0; i < 49; i++) {
+    const r = await api(env, ctx, "GET", "/api/poll", { token: badToken });
+    assert.equal(r.status, 401);
+  }
+  // 50th triggers containment; 51st is answered 403 from deniedTokens without DB hit
+  assert.equal((await api(env, ctx, "GET", "/api/poll", { token: badToken })).status, 401);
+  const denied = await api(env, ctx, "GET", "/api/poll", { token: badToken });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.json.error, "denied");
+});

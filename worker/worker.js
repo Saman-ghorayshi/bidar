@@ -122,12 +122,19 @@ async function ensureDailyStats(db, force = false) {
 
 // ---- Rate limiting (in-memory, per-worker-instance) ----
 
+const MAX_RATE_BUCKETS = 5000;
 const rateBuckets = new Map();
 
 function checkRateLimit(key, max = RATE_LIMIT_MAX) {
   const t = now();
   const bucket = rateBuckets.get(key);
   if (!bucket || t - bucket.window_start > RATE_LIMIT_WINDOW) {
+    if (!bucket && rateBuckets.size >= MAX_RATE_BUCKETS) {
+      cleanRateBuckets();
+      if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+        rateBuckets.delete(rateBuckets.keys().next().value);
+      }
+    }
     rateBuckets.set(key, { window_start: t, count: 1 });
     return true;
   }
@@ -153,6 +160,8 @@ function cleanRateBuckets() {
 // Tokens that rack up >= AUTH_FAIL_LIMIT failed lookups in an hour get
 // answered from an in-memory deny-set: instant 403, zero DB hits.
 
+const MAX_AUTH_FAIL_ENTRIES = 2000;
+const MAX_DENIED_TOKENS = 2000;
 const authFails = new Map();   // tokenHash -> { count, windowStart }
 const deniedTokens = new Set();
 
@@ -160,12 +169,24 @@ function noteAuthFail(tokenHash) {
   const t = now();
   let f = authFails.get(tokenHash);
   if (!f || t - f.windowStart > 3600) {
+    if (!f && authFails.size >= MAX_AUTH_FAIL_ENTRIES) {
+      for (const [k, v] of authFails) {
+        if (t - v.windowStart > 3600) authFails.delete(k);
+      }
+      if (authFails.size >= MAX_AUTH_FAIL_ENTRIES) {
+        authFails.delete(authFails.keys().next().value);
+      }
+    }
     f = { count: 0, windowStart: t };
     authFails.set(tokenHash, f);
   }
   f.count++;
   if (f.count >= AUTH_FAIL_LIMIT) {
+    if (deniedTokens.size >= MAX_DENIED_TOKENS && !deniedTokens.has(tokenHash)) {
+      deniedTokens.delete(deniedTokens.values().next().value);
+    }
     deniedTokens.add(tokenHash);
+    authFails.delete(tokenHash);
     console.warn("rogue token contained:", tokenHash.slice(0, 12));
   }
 }
