@@ -114,6 +114,7 @@ document.querySelectorAll("[data-pick]").forEach((btn) => {
     const key = btn.dataset.pick;
     const r = await api().pick_files(key === "alarm_files" ? "alarm" : "music");
     if (r && r.ok && r.files.length) {
+      if (!settingsCache) settingsCache = {};
       settingsCache[key] = [...new Set([...(settingsCache[key] || []), ...r.files])];
       renderFileLists();
     }
@@ -258,7 +259,11 @@ $("btn-doc").addEventListener("click", async () => {
     const card = document.createElement("div");
     card.className = "card doc-card" + (sec.ok ? "" : " bad");
     const h = document.createElement("h2");
-    h.innerHTML = `<span>${sec.title}</span><span>${sec.ok ? "OK" : "!"}</span>`;
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = sec.title || "";
+    const statusSpan = document.createElement("span");
+    statusSpan.textContent = sec.ok ? "OK" : "!";
+    h.append(titleSpan, statusSpan);
     const pre = document.createElement("pre");
     pre.textContent = sec.body.trimEnd() || "(no details)";
     card.append(h, pre);
