@@ -493,44 +493,48 @@ async function handleArm(request, db, user, env) {
   const wantArmed = body.armed ? 1 : 0;
   const pass = (body.pass_code || "").trim();
 
-  if (!wantArmed && user.disarm_hash) {
-    const minuteBucket = Math.floor(now() / RATE_LIMIT_WINDOW);
-    const pfKey = `pass:${user.user_id}:${minuteBucket}`;
-    try {
-      await db.prepare(
-        `INSERT INTO pair_fails (ip_window, fails, ts) VALUES (?, 1, ?)
-         ON CONFLICT (ip_window) DO UPDATE SET fails = fails + 1`
-      ).bind(pfKey, now()).run();
-      const { results } = await db.prepare(
-        "SELECT fails FROM pair_fails WHERE ip_window = ?"
-      ).bind(pfKey).all();
-      if ((results[0]?.fails || 0) > PASS_MAX) {
-        return json({ ok: false, error: "rate_limited" }, 429);
+  if (!wantArmed && (user.disarm_hash || user.disarm_pubkey)) {
+    if (body.key_sig && user.disarm_pubkey) {
+      // v2.4: biometric device-key disarm. The signature must cover a fresh
+      // challenge minted for this account; verification is WebCrypto ECDSA
+      // P-256 / SHA-256 against the stored SPKI public key.
+      const challenge = await db.prepare(
+        "SELECT challenge, expires_at FROM arm_challenges WHERE user_id = ?"
+      ).bind(user.user_id).first();
+      if (!challenge || challenge.expires_at < now()) {
+        return json({ ok: false, error: "challenge_required" }, 401);
       }
-    } catch (e) {
-      console.error("pass shield error:", e.message); // fail open, like pair-link
+      const okSig = await verifyDisarmSignature(user.disarm_pubkey, challenge.challenge, body.key_sig);
+      if (!okSig) return json({ ok: false, error: "invalid_sig" }, 401);
+      await db.prepare("DELETE FROM arm_challenges WHERE user_id = ?").bind(user.user_id).run();
+    } else if (user.disarm_hash) {
+      const minuteBucket = Math.floor(now() / RATE_LIMIT_WINDOW);
+      const pfKey = `pass:${user.user_id}:${minuteBucket}`;
+      try {
+        await db.prepare(
+          `INSERT INTO pair_fails (ip_window, fails, ts) VALUES (?, 1, ?)
+           ON CONFLICT (ip_window) DO UPDATE SET fails = fails + 1`
+        ).bind(pfKey, now()).run();
+        const { results } = await db.prepare(
+          "SELECT fails FROM pair_fails WHERE ip_window = ?"
+        ).bind(pfKey).all();
+        if ((results[0]?.fails || 0) > PASS_MAX) {
+          return json({ ok: false, error: "rate_limited" }, 429);
+        }
+      } catch (e) {
+        console.error("pass shield error:", e.message); // fail open, like pair-link
+      }
+      if (!pass) return json({ ok: false, error: "pass_required" }, 401);
+      if (await sha256(pass) !== user.disarm_hash) {
+        return json({ ok: false, error: "invalid_pass" }, 401);
+      }
+      // Success: a legit owner must never be locked out by earlier probes
+      try {
+        await db.prepare("DELETE FROM pair_fails WHERE ip_window = ?").bind(pfKey).run();
+      } catch (_) {}
+    } else {
+      return json({ ok: false, error: "key_sig_required" }, 401);
     }
-    if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-    if (await sha256(pass) !== user.disarm_hash) {
-      return json({ ok: false, error: "invalid_pass" }, 401);
-    }
-    // Success: a legit owner must never be locked out by earlier probes
-    try {
-      await db.prepare("DELETE FROM pair_fails WHERE ip_window = ?").bind(pfKey).run();
-    } catch (_) {}
-  } else if (!wantArmed && body.key_sig && user.disarm_pubkey) {
-    // v2.4: biometric device-key disarm. The signature must cover a fresh
-    // challenge minted for this account; verification is WebCrypto ECDSA
-    // P-256 / SHA-256 against the stored SPKI public key.
-    const challenge = await db.prepare(
-      "SELECT challenge, expires_at FROM arm_challenges WHERE user_id = ?"
-    ).bind(user.user_id).first();
-    if (!challenge || challenge.expires_at < now()) {
-      return json({ ok: false, error: "challenge_required" }, 401);
-    }
-    const okSig = await verifyDisarmSignature(user.disarm_pubkey, challenge.challenge, body.key_sig);
-    if (!okSig) return json({ ok: false, error: "invalid_sig" }, 401);
-    await db.prepare("DELETE FROM arm_challenges WHERE user_id = ?").bind(user.user_id).run();
   }
   await db.prepare(
     "UPDATE users SET armed = ?, armed_by = ?, last_seen = ? WHERE user_id = ?"
