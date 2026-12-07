@@ -39,6 +39,19 @@ async function sha256(text) {
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+function timingSafeEqual(a, b) {
+  const enc = new TextEncoder();
+  const bufA = enc.encode(String(a || ""));
+  const bufB = enc.encode(String(b || ""));
+  if (bufA.byteLength !== bufB.byteLength) return false;
+  if (typeof crypto.subtle?.timingSafeEqual === "function") {
+    return crypto.subtle.timingSafeEqual(bufA, bufB);
+  }
+  let diff = 0;
+  for (let i = 0; i < bufA.byteLength; i++) diff |= bufA[i] ^ bufB[i];
+  return diff === 0;
+}
+
 function randomToken() {
   const arr = new Uint8Array(24);
   crypto.getRandomValues(arr);
@@ -391,13 +404,13 @@ async function handleClearAlert(request, db, user) {
   // may not silence it -- a thief holding that device must not stop the
   // alarm. BATTERY alerts and clears from the OTHER paired device stay free.
   if (user.alert_active && user.alert_type === "THIEF_ALERT" && tokenHash &&
-      user.alert_origin === tokenHash) {
+      user.alert_origin && timingSafeEqual(user.alert_origin, tokenHash)) {
     // The device that raised it may still silence it -- but only by proving
     // the person at that machine knows the alarm PIN (typed into the
     // fullscreen gate). A thief holding the laptop has the token but not
     // the PIN. The other paired device clears freely, as always.
     const gatePin = typeof body.gate_pin === "string" ? body.gate_pin : "";
-    if (!(gatePin && user.alarm_pin_hash && (await sha256(gatePin)) === user.alarm_pin_hash)) {
+    if (!(gatePin && user.alarm_pin_hash && timingSafeEqual(await sha256(gatePin), user.alarm_pin_hash))) {
       return json({ ok: false, error: "origin_cannot_clear" }, 403);
     }
   }
@@ -466,7 +479,7 @@ async function handlePinSetup(request, db, user) {
     if (user.disarm_hash) {
       const pass = (body.pass_code || "").trim();
       if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-      if (await sha256(pass) !== user.disarm_hash) {
+      if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
         return json({ ok: false, error: "invalid_pass" }, 401);
       }
     } else {
@@ -487,7 +500,7 @@ async function handlePassSetup(request, db, user) {
   }
   if (user.disarm_hash) {
     if (!current) return json({ ok: false, error: "current_pass_required" }, 401);
-    if (await sha256(current) !== user.disarm_hash) {
+    if (!timingSafeEqual(await sha256(current), user.disarm_hash)) {
       return json({ ok: false, error: "invalid_pass" }, 401);
     }
   }
@@ -536,7 +549,7 @@ async function handleArm(request, db, user, env) {
         console.error("pass shield error:", e.message); // fail open, like pair-link
       }
       if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-      if (await sha256(pass) !== user.disarm_hash) {
+      if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
         return json({ ok: false, error: "invalid_pass" }, 401);
       }
       // Success: a legit owner must never be locked out by earlier probes
@@ -794,7 +807,7 @@ async function handleKeySetup(request, db, user) {
   if (user.disarm_hash) {
     const pass = (body.pass_code || "").trim();
     if (!pass) return json({ ok: false, error: "pass_required" }, 401);
-    if (await sha256(pass) !== user.disarm_hash) {
+    if (!timingSafeEqual(await sha256(pass), user.disarm_hash)) {
       return json({ ok: false, error: "invalid_pass" }, 401);
     }
   } else if (user.disarm_pubkey && (user.armed || user.alert_active)) {
@@ -832,7 +845,7 @@ async function handleAdminLogin(request, db, env) {
   }
   const expectedHash = await sha256(env.ADMIN_KEY + "admin_salt");
   const providedHash = await sha256(adminKey + "admin_salt");
-  if (expectedHash !== providedHash) {
+  if (!timingSafeEqual(expectedHash, providedHash)) {
     return json({ ok: false, error: "invalid_key" }, 401);
   }
   rateBuckets.delete("alogin:" + ip); // success resets the failure counter

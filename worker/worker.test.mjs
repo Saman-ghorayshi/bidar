@@ -276,3 +276,19 @@ test("key/setup requires pass_code whenever disarm_hash is set and locks while a
   assert.equal(swapArmed.status, 403);
   assert.equal(swapArmed.json.error, "locked_while_armed");
 });
+
+test("hash comparisons use timingSafeEqual rather than ===", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "worker.js"), "utf8");
+  assert.equal(/sha256\([^)]*\)\s*[!=]==/.test(src), false);
+  assert.equal(/[!=]==\s*(?:await\s+)?sha256\(/.test(src), false);
+  assert.equal(src.includes("timingSafeEqual(expectedHash, providedHash)"), true);
+
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const reg = await api(env, ctx, "POST", "/api/register", { body: { device_name: "laptop" } });
+  const token = reg.json.token;
+  assert.equal((await api(env, ctx, "POST", "/api/pin/setup", { token, body: { pin: "7788" } })).status, 200);
+  assert.equal((await api(env, ctx, "POST", "/api/alert", { token, body: { alert_type: "THIEF_ALERT" } })).status, 200);
+  assert.equal((await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: "0000" } })).status, 403);
+  assert.equal((await api(env, ctx, "POST", "/api/clear", { token, body: { gate_pin: "7788" } })).status, 200);
+});
