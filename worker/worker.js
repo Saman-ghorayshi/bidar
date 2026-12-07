@@ -209,10 +209,14 @@ function html(content, status = 200) {
 
 // ---- Auth: extract token from Authorization header ----
 
-async function authUser(request, db) {
+function extractBearer(request) {
   const authHeader = request.headers.get("Authorization") || "";
-  if (!authHeader.startsWith(AUTH_PREFIX)) return null;
-  const rawToken = authHeader.slice(AUTH_PREFIX.length).trim();
+  if (!authHeader.startsWith(AUTH_PREFIX)) return "";
+  return authHeader.slice(AUTH_PREFIX.length).trim();
+}
+
+async function authUser(request, db) {
+  const rawToken = extractBearer(request);
   if (!rawToken || rawToken.length < 16) return null;
   // Tokens are stored only as sha256 hashes (users.token, users.linked_token).
   const tokenHash = await sha256(rawToken);
@@ -231,9 +235,7 @@ async function authUser(request, db) {
 // sha256 of the token presented in the Authorization header. Mirrors the
 // extraction in authUser(); used for device heartbeats and alert-origin.
 async function presentedTokenHash(request) {
-  const authHeader = request.headers.get("Authorization") || "";
-  if (!authHeader.startsWith(AUTH_PREFIX)) return "";
-  const rawToken = authHeader.slice(AUTH_PREFIX.length).trim();
+  const rawToken = extractBearer(request);
   if (!rawToken || rawToken.length < 16) return "";
   return sha256(rawToken);
 }
@@ -277,8 +279,7 @@ function selfReportedIdentity(request, user) {
 // ---- Admin auth: session key derived from ADMIN_KEY env var ----
 
 async function adminAuth(request, db) {
-  const authHeader = request.headers.get("Authorization") || "";
-  const key = authHeader.replace(AUTH_PREFIX, "").trim();
+  const key = extractBearer(request);
   if (!key) return false;
   // Look up the session key directly — handleAdminLogin stores it already hashed
   const session = await db.prepare("SELECT * FROM admin_sessions WHERE session_key = ? AND expires_at > ?")

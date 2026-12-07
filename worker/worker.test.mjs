@@ -346,3 +346,27 @@ test("register and alert schedule ensureDailyStats on ctx.waitUntil instead of f
   assert.ok(ctx.pending.length >= 1, "expected ensureDailyStats scheduled on ctx.waitUntil in alert");
   await ctx.drain();
 });
+
+test("adminAuth requires strict Bearer prefix", async () => {
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const login = await api(env, ctx, "POST", "/admin/login", {
+    body: { admin_key: env.ADMIN_KEY },
+  });
+  assert.equal(login.status, 200);
+  const sk = login.json.session_key;
+
+  // Without "Bearer " prefix -> 401
+  const bare = await api(env, ctx, "GET", "/admin/stats", {
+    headers: { Authorization: sk },
+  });
+  assert.equal(bare.status, 401);
+
+  const noSpace = await api(env, ctx, "GET", "/admin/stats", {
+    headers: { Authorization: `Bearer${sk}` },
+  });
+  assert.equal(noSpace.status, 401);
+
+  const valid = await api(env, ctx, "GET", "/admin/stats", { token: sk });
+  assert.equal(valid.status, 200);
+});
