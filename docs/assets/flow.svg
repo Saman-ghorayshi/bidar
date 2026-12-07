@@ -4,90 +4,103 @@
       <stop offset="0" stop-color="#0d1117"/>
       <stop offset="1" stop-color="#0f1626"/>
     </linearGradient>
-    <marker id="arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="arrow-red" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#f85149"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#3fb950"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#bc8cff"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 L8 4 L0 8 z" fill="#58a6ff"/>
     </marker>
   </defs>
 
   <rect x="1" y="1" width="878" height="338" rx="16" fill="url(#fbg)" stroke="#30363d" stroke-width="2"/>
-  <text x="440" y="38" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e6edf3">One account &#183; any device raises the alarm &#183; every device screams</text>
+  <text x="440" y="36" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e6edf3">One account &#183; any device raises the alarm &#183; every device screams</text>
 
-  <!-- phone node -->
+  <!-- phone node (52..240, 82..250) -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
-    <rect x="60" y="90" width="180" height="170" rx="12" fill="#161b22" stroke="#30363d" stroke-width="2"/>
-    <rect x="120" y="80" width="60" height="10" rx="4" fill="#21262d"/>
-    <text x="150" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">PHONE</text>
-    <text x="150" y="156" text-anchor="middle" font-size="13" fill="#8b949e">charger pull &#8594; alert</text>
-    <text x="150" y="176" text-anchor="middle" font-size="13" fill="#8b949e">armed watcher + siren</text>
-    <text x="150" y="196" text-anchor="middle" font-size="13" fill="#8b949e">intruder photo</text>
-    <text x="150" y="224" text-anchor="middle" font-size="12" fill="#3fb950">works with app dead</text>
+    <rect x="52" y="82" width="188" height="168" rx="12" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <rect x="116" y="74" width="60" height="8" rx="4" fill="#21262d"/>
+    <text x="146" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">PHONE</text>
+    <text x="146" y="146" text-anchor="middle" font-size="13" fill="#8b949e">charger pull &#8594; alert</text>
+    <text x="146" y="168" text-anchor="middle" font-size="13" fill="#8b949e">armed watcher + siren</text>
+    <text x="146" y="190" text-anchor="middle" font-size="13" fill="#8b949e">intruder photo</text>
+    <text x="146" y="222" text-anchor="middle" font-size="12" fill="#3fb950">works with app dead</text>
   </g>
 
-  <!-- cloud node -->
+  <!-- cloud relay node (345..535, 68..208) -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
-    <ellipse cx="440" cy="120" rx="66" ry="26" fill="#f0883e"/>
-    <ellipse cx="486" cy="132" rx="52" ry="20" fill="#f0883e"/>
-    <ellipse cx="396" cy="132" rx="50" ry="20" fill="#f0883e"/>
-    <text x="440" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="#0d1117">relay</text>
-    <text x="440" y="180" text-anchor="middle" font-size="13" fill="#8b949e">Cloudflare Worker &#183; D1 &#183; R2</text>
-    <text x="440" y="200" text-anchor="middle" font-size="13" fill="#8b949e">armed state &#183; pass &#183; photos</text>
-    <text x="440" y="236" text-anchor="middle" font-size="12" fill="#d29922">6-digit pairing &#183; hashed tokens</text>
+    <rect x="345" y="68" width="190" height="140" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <ellipse cx="440" cy="100" rx="46" ry="18" fill="#f0883e"/>
+    <ellipse cx="472" cy="108" rx="34" ry="14" fill="#f0883e"/>
+    <ellipse cx="408" cy="108" rx="34" ry="14" fill="#f0883e"/>
+    <text x="440" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">relay</text>
+    <text x="440" y="144" text-anchor="middle" font-size="13" fill="#8b949e">Cloudflare Worker &#183; D1 &#183; R2</text>
+    <text x="440" y="166" text-anchor="middle" font-size="13" fill="#8b949e">armed state &#183; pass &#183; photos</text>
+    <text x="440" y="192" text-anchor="middle" font-size="12" fill="#d29922">6-digit pairing &#183; hashed tokens</text>
   </g>
 
-  <!-- laptop node -->
+  <!-- laptop node (640..828, 82..250) -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
-    <rect x="640" y="90" width="180" height="170" rx="12" fill="#161b22" stroke="#30363d" stroke-width="2"/>
-    <text x="730" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">LAPTOP</text>
-    <text x="730" y="156" text-anchor="middle" font-size="13" fill="#8b949e">failed logon &#8594; face check</text>
-    <text x="730" y="176" text-anchor="middle" font-size="13" fill="#8b949e">lock + siren + snapshot</text>
-    <text x="730" y="196" text-anchor="middle" font-size="13" fill="#8b949e">relay listener rings</text>
-    <text x="730" y="224" text-anchor="middle" font-size="12" fill="#3fb950">guard + encrypted face model</text>
+    <rect x="640" y="82" width="188" height="168" rx="12" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <text x="734" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">LAPTOP</text>
+    <text x="734" y="146" text-anchor="middle" font-size="13" fill="#8b949e">failed logon &#8594; face check</text>
+    <text x="734" y="168" text-anchor="middle" font-size="13" fill="#8b949e">lock + siren + snapshot</text>
+    <text x="734" y="190" text-anchor="middle" font-size="13" fill="#8b949e">relay listener rings</text>
+    <text x="734" y="222" text-anchor="middle" font-size="12" fill="#3fb950">guard + encrypted face model</text>
   </g>
 
-  <!-- telegram node -->
+  <!-- telegram node (365..515, 268..314) -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
-    <rect x="370" y="272" width="140" height="44" rx="10" fill="#161b22" stroke="#30363d" stroke-width="2"/>
-    <path d="M392 294 l24 -10 -7 21 -6 -6 -5 4 z" fill="#58a6ff"/>
-    <text x="460" y="299" text-anchor="middle" font-size="13" fill="#e6edf3">your Telegram</text>
+    <rect x="365" y="268" width="150" height="46" rx="10" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <path d="M388 291 l22 -9 -6 19 -5 -5 -5 4 z" fill="#58a6ff"/>
+    <text x="460" y="296" text-anchor="middle" font-size="13" fill="#e6edf3">your Telegram</text>
   </g>
 
-  <!-- alert paths with moving dots -->
-  <path id="p_pc" d="M240 160 C 320 120, 360 130, 372 128" fill="none" stroke="none"/>
-  <path id="p_cl" d="M508 132 C 570 132, 600 140, 640 150" fill="none" stroke="none"/>
-  <path id="p_lc" d="M640 200 C 560 220, 520 230, 510 268" fill="none" stroke="none"/>
-  <path id="p_ct" d="M440 246 L 440 270" fill="none" stroke="none"/>
+  <!-- visible dashed paths + arrowheads -->
+  <path d="M242 126 C 282 104, 308 104, 342 116" fill="none" stroke="#f85149" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-red)"/>
+  <path d="M538 116 C 572 104, 598 104, 636 126" fill="none" stroke="#f85149" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-red)"/>
+  <path d="M638 184 C 598 202, 572 200, 538 176" fill="none" stroke="#bc8cff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-purple)"/>
+  <path d="M342 176 C 308 200, 282 202, 244 184" fill="none" stroke="#3fb950" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-green)"/>
+  <path d="M440 210 L 440 264" fill="none" stroke="#58a6ff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow-blue)"/>
 
+  <!-- moving signal dots using inline path (reliable inside <img>) -->
   <g>
     <circle r="5" fill="#f85149">
-      <animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p_pc"/></animateMotion>
+      <animateMotion path="M242 126 C 282 104, 308 104, 342 116" dur="2.0s" repeatCount="indefinite"/>
     </circle>
     <circle r="5" fill="#f85149">
-      <animateMotion dur="1.8s" begin="1s" repeatCount="indefinite"><mpath href="#p_cl"/></animateMotion>
-    </circle>
-    <circle r="5" fill="#f85149">
-      <animateMotion dur="1.8s" begin="2.2s" repeatCount="indefinite"><mpath href="#p_lc"/></animateMotion>
-    </circle>
-    <circle r="5" fill="#58a6ff">
-      <animateMotion dur="1.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#p_ct"/></animateMotion>
+      <animateMotion path="M538 116 C 572 104, 598 104, 636 126" dur="2.0s" begin="0.9s" repeatCount="indefinite"/>
     </circle>
     <circle r="5" fill="#bc8cff">
-      <animateMotion dur="2.6s" begin="1.2s" repeatCount="indefinite"><mpath href="#p_lc"/></animateMotion>
+      <animateMotion path="M638 184 C 598 202, 572 200, 538 176" dur="2.2s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="5" fill="#3fb950">
+      <animateMotion path="M342 176 C 308 200, 282 202, 244 184" dur="2.2s" begin="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="5" fill="#58a6ff">
+      <animateMotion path="M440 210 L 440 264" dur="1.5s" begin="0.7s" repeatCount="indefinite"/>
     </circle>
   </g>
 
-  <!-- labels on paths -->
-  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">
-    <text x="272" y="118" fill="#f85149">THIEF_ALERT</text>
-    <text x="536" y="118" fill="#f85149">wake laptop siren</text>
-    <text x="500" y="256" fill="#f85149">clear = stand down</text>
-    <text x="452" y="264" fill="#58a6ff">photo DM</text>
+  <!-- path labels (well clear of shapes) -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+    <text x="292" y="96" text-anchor="middle" fill="#f85149">THIEF_ALERT</text>
+    <text x="588" y="96" text-anchor="middle" fill="#f85149">wake laptop siren</text>
+    <text x="588" y="216" text-anchor="middle" fill="#bc8cff">snapshot / clear</text>
+    <text x="292" y="216" text-anchor="middle" fill="#3fb950">poll / disarm</text>
+    <text x="484" y="242" fill="#58a6ff">photo DM</text>
   </g>
 
-  <!-- dashed pass shield between phone and laptop actions -->
+  <!-- pass shield pills -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
-    <rect x="96" y="286" width="240" height="34" rx="9" fill="#161b22" stroke="#d29922"/>
-    <text x="216" y="308" text-anchor="middle" fill="#d29922">disarm pass &#183; hash-only &#183; 5 tries/min</text>
-    <rect x="546" y="286" width="240" height="34" rx="9" fill="#161b22" stroke="#d29922"/>
-    <text x="666" y="308" text-anchor="middle" fill="#d29922">arm free &#183; disarm needs the pass</text>
+    <rect x="52" y="274" width="250" height="34" rx="9" fill="#161b22" stroke="#d29922"/>
+    <text x="177" y="296" text-anchor="middle" fill="#d29922">disarm pass &#183; hash-only &#183; 5 tries/min</text>
+    <rect x="578" y="274" width="250" height="34" rx="9" fill="#161b22" stroke="#d29922"/>
+    <text x="703" y="296" text-anchor="middle" fill="#d29922">arm free &#183; disarm needs the pass</text>
   </g>
 </svg>

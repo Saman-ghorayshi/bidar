@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#-quick-start"><img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-2ea44f"></a>
+  <a href="#quick-start"><img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-2ea44f"></a>
   <a href="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/test.yml"><img alt="tests" src="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/test.yml/badge.svg"></a>
   <a href="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/android-build.yml"><img alt="apk" src="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/android-build.yml/badge.svg"></a>
   <img alt="backend" src="https://img.shields.io/badge/backend-Cloudflare%20Workers%20%2B%20D1%20%2B%20R2-f0883e">
