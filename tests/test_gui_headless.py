@@ -138,8 +138,11 @@ def test_relay_service_no_worker_url_fails_fast():
 
 # ------------------------------------------------------------ ServiceManager
 
-def test_manager_get_state_shape(tmp_path):
-    mgr = ServiceManager(config_path=tmp_path / "missing.toml")
+def test_manager_get_state_shape(tmp_path, monkeypatch):
+    from battery_notifier.battery import BatteryInfo
+    monkeypatch.setattr("battery_notifier.gui.services.get_effective_proxy", lambda cfg: None)
+    monkeypatch.setattr("battery_notifier.battery.Battery.read", lambda self: BatteryInfo(80, True))
+    mgr = ServiceManager(config_path=tmp_path / "missing.toml", auto_start=False)
     try:
         state = mgr.get_state()
         for key in ("battery_pct", "charging", "thief", "relay", "serve", "heartbeat"):
@@ -152,7 +155,11 @@ def test_manager_get_state_shape(tmp_path):
 # ------------------------------------------------------------------- Bridge
 
 @pytest.fixture()
-def bridge_env(tmp_path):
+def bridge_env(tmp_path, monkeypatch):
+    from battery_notifier.battery import BatteryInfo
+    monkeypatch.setattr("battery_notifier.gui.services.get_effective_proxy", lambda cfg: None)
+    monkeypatch.setattr("battery_notifier.battery.Battery.read", lambda self: BatteryInfo(80, True))
+    monkeypatch.setattr("battery_notifier.worker_client.WorkerClient._post", lambda self, p, b: {"ok": True})
     cfg_path = tmp_path / "config.toml"
     cfg_path.write_text(
         "# my precious comments\n"
@@ -163,8 +170,11 @@ def bridge_env(tmp_path):
         "quiet_hours = [22, 8]\n",
         encoding="utf-8",
     )
-    mgr = ServiceManager(config_path=cfg_path)
-    return Bridge(mgr, config_path=cfg_path), mgr, cfg_path
+    mgr = ServiceManager(config_path=cfg_path, auto_start=False)
+    try:
+        yield Bridge(mgr, config_path=cfg_path), mgr, cfg_path
+    finally:
+        mgr.shutdown_all()
 
 
 def test_settings_round_trip_lossless(bridge_env):
