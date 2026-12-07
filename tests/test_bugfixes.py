@@ -9,6 +9,16 @@ from battery_notifier.config import Config
 from battery_notifier.battery import BatteryInfo
 
 
+@pytest.fixture(autouse=True)
+def _mock_hardware_and_network(monkeypatch):
+    """Prevent unit tests from running real WMI/PowerShell/ADB/proxy probes or spawning GUI gates."""
+    monkeypatch.setattr("battery_notifier.connection._get_local_ip", lambda: "192.168.1.42")
+    monkeypatch.setattr("battery_notifier.connection._detect_vpn", lambda *a, **kw: (False, None))
+    monkeypatch.setattr("battery_notifier.connection._detect_local_proxy", lambda: None)
+    monkeypatch.setattr("battery_notifier.remote.auto_setup_usb_bridge", lambda *a, **kw: False)
+    monkeypatch.setattr("battery_notifier.alarm_gate.spawn_gate", lambda pin: None)
+
+
 @pytest.fixture
 def mock_config():
     """Standard test configuration with mock boundaries."""

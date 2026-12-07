@@ -65,7 +65,10 @@ def mock_config():
 # Environment detection tests
 # ---------------------------------------------------------------------------
 
-def test_detect_environment_returns_dataclass():
+@patch("battery_notifier.connection._detect_local_proxy", return_value=None)
+@patch("battery_notifier.connection._detect_vpn", return_value=(False, None))
+@patch("battery_notifier.connection._get_local_ip", return_value="192.168.1.42")
+def test_detect_environment_returns_dataclass(_mock_ip, _mock_vpn, _mock_proxy):
     """detect_environment returns a populated Environment object."""
     env = detect_environment()
     assert env.platform_name is not None
@@ -260,7 +263,9 @@ def test_send_notification_uses_ack(mock_send_ack):
 # RemoteMonitor / NotificationServer initialization
 # ---------------------------------------------------------------------------
 
-def test_notification_server_initialization(mock_config):
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
+def test_notification_server_initialization(_mock_env, _mock_proxy, mock_config):
     """NotificationServer constructor sets all attributes."""
     server = NotificationServer(mock_config, "0.0.0.0", 8000)
     assert server.cfg == mock_config
@@ -268,7 +273,9 @@ def test_notification_server_initialization(mock_config):
     assert server.player is not None
 
 
-def test_remote_monitor_initialization(mock_config):
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
+def test_remote_monitor_initialization(_mock_env, _mock_proxy, mock_config):
     """RemoteMonitor constructor sets all attributes."""
     monitor = RemoteMonitor(mock_config, "127.0.0.1", 8000)
     assert monitor.cfg == mock_config
@@ -305,11 +312,13 @@ def test_discover_server_ip_timeout(mock_socket_class):
 # RemoteMonitor loop tests (ACK-based)
 # ---------------------------------------------------------------------------
 
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
 @patch("time.sleep")
 @patch("battery_notifier.remote.RemoteMonitor._resolve_host")
 @patch("battery_notifier.battery.Battery.read")
 @patch("battery_notifier.remote.send_command_with_ack")
-def test_remote_monitor_loop_charging_alert_with_ack(mock_send, mock_read, mock_resolve, mock_sleep, mock_config):
+def test_remote_monitor_loop_charging_alert_with_ack(mock_send, mock_read, mock_resolve, mock_sleep, _mock_env, _mock_proxy, mock_config):
     """Client sends START and gets ACK from server when charging above max."""
     from battery_notifier.battery import BatteryInfo
 
@@ -327,11 +336,13 @@ def test_remote_monitor_loop_charging_alert_with_ack(mock_send, mock_read, mock_
     mock_send.assert_called_with("127.0.0.1", 8000, "START", secret="")
 
 
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
 @patch("time.sleep")
 @patch("battery_notifier.remote.RemoteMonitor._resolve_host")
 @patch("battery_notifier.battery.Battery.read")
 @patch("battery_notifier.remote.send_command_with_ack")
-def test_remote_monitor_loop_discharging_alert_with_ack(mock_send, mock_read, mock_resolve, mock_sleep, mock_config):
+def test_remote_monitor_loop_discharging_alert_with_ack(mock_send, mock_read, mock_resolve, mock_sleep, _mock_env, _mock_proxy, mock_config):
     """Client sends START when battery drops below min threshold."""
     from battery_notifier.battery import BatteryInfo
 
@@ -349,10 +360,13 @@ def test_remote_monitor_loop_discharging_alert_with_ack(mock_send, mock_read, mo
     mock_send.assert_called_with("127.0.0.1", 8000, "START", secret="")
 
 
+@patch("battery_notifier.remote.auto_setup_usb_bridge")
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
 @patch("time.sleep")
 @patch("battery_notifier.battery.Battery.read")
 @patch("battery_notifier.remote.send_command_with_ack")
-def test_remote_monitor_loop_no_alert_when_safe(mock_send, mock_read, mock_sleep, mock_config):
+def test_remote_monitor_loop_no_alert_when_safe(mock_send, mock_read, mock_sleep, _mock_env, _mock_proxy, _mock_adb, mock_config):
     """No commands sent when battery is within safe thresholds."""
     from battery_notifier.battery import BatteryInfo
 
@@ -367,13 +381,16 @@ def test_remote_monitor_loop_no_alert_when_safe(mock_send, mock_read, mock_sleep
     mock_send.assert_not_called()
 
 
+@patch("battery_notifier.remote.auto_setup_usb_bridge")
+@patch("battery_notifier.remote.get_effective_proxy", return_value=None)
+@patch("battery_notifier.remote.detect_environment")
 @patch("time.sleep")
 @patch("battery_notifier.remote.RemoteMonitor._resolve_host")
 @patch("battery_notifier.remote.RemoteMonitor._has_internet", return_value=False)
 @patch("battery_notifier.battery.Battery.read")
 @patch("battery_notifier.remote.send_command_with_ack")
 def test_remote_monitor_loop_ack_failure_triggers_fallback(
-    mock_send, mock_read, mock_internet, mock_resolve, mock_sleep, mock_config
+    mock_send, mock_read, mock_internet, mock_resolve, mock_sleep, _mock_env, _mock_proxy, _mock_adb, mock_config
 ):
     """When ACK fails 3 times, client resets resolved_host to trigger re-discovery."""
     from battery_notifier.battery import BatteryInfo
@@ -403,7 +420,10 @@ def test_remote_monitor_loop_ack_failure_triggers_fallback(
 # VPN detection tests
 # ---------------------------------------------------------------------------
 
-def test_detect_environment_includes_vpn_fields():
+@patch("battery_notifier.connection._detect_local_proxy", return_value=None)
+@patch("battery_notifier.connection._detect_vpn", return_value=(False, None))
+@patch("battery_notifier.connection._get_local_ip", return_value="192.168.1.42")
+def test_detect_environment_includes_vpn_fields(_mock_ip, _mock_vpn, _mock_proxy):
     """detect_environment returns Environment with VPN fields populated."""
     env = detect_environment()
     assert isinstance(env.is_vpn, bool)
@@ -411,8 +431,10 @@ def test_detect_environment_includes_vpn_fields():
     assert hasattr(env, "auto_proxy")
 
 
+@patch("battery_notifier.connection._detect_local_proxy", return_value=None)
+@patch("battery_notifier.connection._get_local_ip", return_value="192.168.1.42")
 @patch("battery_notifier.connection._detect_vpn")
-def test_vpn_detected_returns_true(mock_vpn):
+def test_vpn_detected_returns_true(mock_vpn, _mock_ip, _mock_proxy):
     """When _detect_vpn finds a VPN, Environment.is_vpn is True."""
     mock_vpn.return_value = (True, "tun0")
     env = detect_environment()
@@ -420,8 +442,10 @@ def test_vpn_detected_returns_true(mock_vpn):
     assert env.vpn_name == "tun0"
 
 
+@patch("battery_notifier.connection._detect_local_proxy", return_value=None)
+@patch("battery_notifier.connection._get_local_ip", return_value="192.168.1.42")
 @patch("battery_notifier.connection._detect_vpn")
-def test_vpn_not_detected_returns_false(mock_vpn):
+def test_vpn_not_detected_returns_false(mock_vpn, _mock_ip, _mock_proxy):
     """When _detect_vpn finds no VPN, Environment.is_vpn is False."""
     mock_vpn.return_value = (False, None)
     env = detect_environment()
