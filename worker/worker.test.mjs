@@ -13,15 +13,6 @@ const SCHEMA_SQL = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
 function makeDb() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(SCHEMA_SQL);
-  // Ensure columns/tables from post-v2.0 migrations exist in the test DB
-  sqlite.exec(`
-    ALTER TABLE users ADD COLUMN alarm_pin_hash TEXT;
-    CREATE TABLE IF NOT EXISTS pair_fails (
-      ip_window TEXT PRIMARY KEY,
-      fails INTEGER DEFAULT 0,
-      ts INTEGER DEFAULT 0
-    );
-  `);
 
   return {
     sqlite,

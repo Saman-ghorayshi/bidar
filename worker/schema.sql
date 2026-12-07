@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS users (
   -- v2.5: token hash that raised the current alert. The device that raised a
   -- THIEF_ALERT may not clear it (origin protection in handleClearAlert).
   alert_origin TEXT,
+  -- v2.6: alarm PIN hash (the fullscreen gate's clear credential).
+  alarm_pin_hash TEXT,
   created_at INTEGER DEFAULT (strftime('%s', 'now'))
 );
 
@@ -116,6 +118,14 @@ CREATE TABLE IF NOT EXISTS devices (
   last_seen INTEGER DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_devices_user ON devices(user_id);
+
+-- Pair-link and disarm pass brute-force shield: GLOBAL per-minute D1 counters.
+CREATE TABLE IF NOT EXISTS pair_fails (
+  ip_window TEXT PRIMARY KEY,
+  fails     INTEGER DEFAULT 0,
+  ts        INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_pair_fails_ts ON pair_fails(ts);
 
 -- ---------------------------------------------------------------------------
 -- MIGRATION (old schema -> v2.0.0): run once with
