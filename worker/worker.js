@@ -570,7 +570,7 @@ function base64ToBytes(b64) {
   return bytes;
 }
 
-async function handleSnapshotUpload(request, db, env, user) {
+async function handleSnapshotUpload(request, db, env, user, ctx) {
   if (!env.SNAPSHOTS) return json({ ok: false, error: "snapshots_not_configured" }, 501);
   // Snapshots are rare by design; a tighter bucket than /api/alert keeps one
   // token from filling the R2 bucket.
@@ -604,7 +604,7 @@ async function handleSnapshotUpload(request, db, env, user) {
   // Telegram-first: if a THIEF alert is active, this photo IS the evidence
   // -- land it in the owner's chat immediately (fire-and-forget; a Telegram
   // outage must never fail the upload).
-  if (user.alert_active && user.alert_type === "THIEF_ALERT") {
+  if (user.alert_active && user.alert_type === "THIEF_ALERT" && ctx) {
     ctx.waitUntil(sendTelegramNotify(env, db, user, result.meta.last_row_id));
   }
 
@@ -1195,7 +1195,7 @@ export default {
       const u = await authUser(request, db);
       if (u === "banned") return json({ ok: false, error: "banned" }, 403);
       if (u === "denied") return json({ ok: false, error: "denied" }, 403);
-      return u ? handleSnapshotUpload(request, db, env, u) : json({ ok: false, error: "unauthorized" }, 401);
+      return u ? handleSnapshotUpload(request, db, env, u, ctx) : json({ ok: false, error: "unauthorized" }, 401);
     }
     if (path.startsWith("/api/snapshot/") && request.method === "GET") {
       const u = await authUser(request, db);
