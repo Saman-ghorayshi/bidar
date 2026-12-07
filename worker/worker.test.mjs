@@ -329,3 +329,20 @@ test("gate_pin and current_pass_code enforce D1 brute-force rate limit", async (
   }
   assert.equal(passLimited, true, "expected current_pass_code brute-force to hit 429");
 });
+
+test("register and alert schedule ensureDailyStats on ctx.waitUntil instead of floating", async () => {
+  const env = makeEnv();
+  const ctx = makeCtx();
+  const reg = await api(env, ctx, "POST", "/api/register", { body: { device_name: "stats-test" } });
+  assert.equal(reg.status, 200);
+  assert.ok(ctx.pending.length >= 1, "expected ensureDailyStats scheduled on ctx.waitUntil in register");
+  await ctx.drain();
+
+  const alertRes = await api(env, ctx, "POST", "/api/alert", {
+    token: reg.json.token,
+    body: { alert_type: "BATTERY", battery_pct: 55, is_charging: false },
+  });
+  assert.equal(alertRes.status, 200);
+  assert.ok(ctx.pending.length >= 1, "expected ensureDailyStats scheduled on ctx.waitUntil in alert");
+  await ctx.drain();
+});

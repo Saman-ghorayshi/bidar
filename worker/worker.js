@@ -288,12 +288,20 @@ async function adminAuth(request, db) {
 
 // ---- Route handlers ----
 
-async function handleRegister(request, db, env) {
+async function scheduleDailyStats(db, ctx) {
+  if (ctx && ctx.waitUntil) {
+    ctx.waitUntil(ensureDailyStats(db));
+  } else {
+    await ensureDailyStats(db);
+  }
+}
+
+async function handleRegister(request, db, env, ctx) {
   // Per-IP throttle: once the URL is public, D1 would otherwise fill with junk rows
   if (isRateLimitEnabled(env) && !checkRateLimit("reg:" + clientIp(request), REGISTER_RATE_MAX)) {
     return json({ ok: false, error: "rate_limited" }, 429);
   }
-  ensureDailyStats(db);
+  await scheduleDailyStats(db, ctx);
   const body = await request.json().catch(() => ({}));
   const deviceName = (body.device_name || "").slice(0, 100);
   const platform = (body.platform || "").slice(0, 50);
@@ -342,7 +350,7 @@ async function handleSendAlert(request, db, user, env, ctx) {
   }
   cleanRateBuckets();
   await cleanExpiredSessions(db);
-  ensureDailyStats(db);
+  await scheduleDailyStats(db, ctx);
   const batteryPct = typeof body.battery_pct === "number" ? body.battery_pct : -1;
   const isCharging = body.is_charging ? 1 : 0;
   // Optional link to an uploaded intruder snapshot; must belong to this
@@ -1191,7 +1199,7 @@ export default {
     }
 
     // ---- Public API ----
-    if (path === "/api/register" && request.method === "POST") return handleRegister(request, db, env);
+    if (path === "/api/register" && request.method === "POST") return handleRegister(request, db, env, ctx);
 
     // 6-Digit Pairing System
     if (path === "/api/pair/generate" && request.method === "POST") {
