@@ -79,9 +79,9 @@ def _build_tray(manager, bridge, open_window, quit_app):
         yield pystray.MenuItem("Quit", lambda *_: quit_app())
 
     icon = pystray.Icon(
-        "battery-music-notifier",
+        "bidar",
         _draw_tray_icon(state["pct"], state["charging"]),
-        title="Battery Music Notifier",
+        title="BIDAR",
         menu=pystray.Menu(lambda *a, **k: list(menu_items(*a, **k))),
     )
 
@@ -106,7 +106,7 @@ def _build_tray(manager, bridge, open_window, quit_app):
 def main(verbose: bool = False) -> int:
     lock = _acquire_single_instance()
     if lock is None:
-        print("Battery Music Notifier GUI is already running (tray icon).")
+        print("BIDAR GUI is already running (tray icon).")
         return 1
 
     import webview
@@ -130,7 +130,7 @@ def main(verbose: bool = False) -> int:
 
     def create_window():
         w = webview.create_window(
-            "Battery Music Notifier",
+            "BIDAR",
             WEB_DIR.joinpath("index.html").as_uri(),
             js_api=bridge,
             width=1000, height=700, min_size=(820, 560),

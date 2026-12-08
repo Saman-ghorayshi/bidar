@@ -14,7 +14,7 @@ hits disk: only the same Windows user on the same machine can decrypt it --
 copying the file to a USB stick or another account yields useless bytes.
 In memory only. It never leaves the laptop -- only the snapshot JPEG goes
 to the relay. Needs opencv-contrib (the plain opencv package has no
-cv2.face): pip install battery-music-notifier[guard]
+cv2.face): pip install bidar[guard]
 """
 from __future__ import annotations
 import logging
@@ -131,7 +131,7 @@ def diagnose_camera(camera_index: int = 0):
     try:
         import cv2
     except ImportError:
-        return False, ("opencv missing: pip install battery-music-notifier[guard]")
+        return False, ("opencv missing: pip install bidar[guard]")
     cam = cv2.VideoCapture(camera_index)
     try:
         ok, frame = cam.read()
@@ -372,7 +372,7 @@ def load_verdict(model_path: Path = None):
         from cv2 import face
     except ImportError:
         log.warning("opencv-contrib not installed -- face check disabled "
-                    "(install with: pip install battery-music-notifier[guard])")
+                    "(install with: pip install bidar[guard])")
         return None
     # NOTE: the parameter shadows the module-level model_path() helper, so
     # resolve the default explicitly instead of calling the shadowed name.

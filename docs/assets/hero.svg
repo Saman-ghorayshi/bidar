@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="266" viewBox="0 0 880 266" role="img" aria-label="Battery Music Notifier">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="266" viewBox="0 0 880 266" role="img" aria-label="BIDAR">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -34,8 +34,8 @@
     </path>
   </g>
 
-  <text x="150" y="102" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="url(#title)">Battery Music Notifier</text>
-  <text x="152" y="134" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#8b949e">thief alarm &#183; intruder lock &#183; instant alerts &#8212; laptop &#8596; phone</text>
+  <text x="150" y="102" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="url(#title)">BIDAR</text>
+  <text x="152" y="134" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#8b949e">thief alarm &#183; intruder guard &#183; vigilant relay &#8212; laptop &#8596; phone</text>
 
   <!-- device strip with clean non-overlapping signal rails between nodes -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">

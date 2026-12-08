@@ -20,7 +20,7 @@ def run_doctor(cfg) -> bool:
     env = detect_environment()
 
     print("=" * 55)
-    print("  Battery Music Notifier - System Diagnostics")
+    print("  BIDAR - System Diagnostics")
     print("=" * 55)
 
     all_clear = True

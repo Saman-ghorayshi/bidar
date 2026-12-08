@@ -1013,7 +1013,7 @@ function dashboardHTML(data) {
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Battery Relay Admin</title>
+<title>BIDAR Relay Admin</title>
 <style>
   body { font-family: monospace; background: #1a1a2e; color: #e0e0e0; margin: 20px; }
   h1 { color: #00d4ff; } h2 { color: #ff9f43; margin-top: 30px; }
@@ -1033,7 +1033,7 @@ function dashboardHTML(data) {
   .actions button:hover { background: #00d4ff; color: #1a1a2e; }
 </style>
 </head><body>
-<h1>Battery Relay Admin Dashboard</h1>
+<h1>BIDAR Relay Admin Dashboard</h1>
 <div class="stat-grid">
   <div class="stat-card"><div class="label">Total Users</div><div class="value">${s.total_users}</div></div>
   <div class="stat-card"><div class="label">Active (5min)</div><div class="value">${s.active_5min}</div></div>
@@ -1347,7 +1347,7 @@ export default {
 
     // ---- Plain-language privacy page (see SECURITY.md for the full model) ----
     if (path === "/privacy") {
-      return html(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Battery Relay Privacy</title></head>
+      return html(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>BIDAR Relay Privacy</title></head>
 <body style="font-family:sans-serif;max-width:640px;margin:40px auto;line-height:1.5">
 <h1>What this relay stores</h1>
 <p>Per device: a <b>hashed</b> auth token, a device name you chose, your platform,
@@ -1357,7 +1357,7 @@ Tokens are stored only as SHA-256 hashes. Pairing codes expire after 5 minutes.<
 <p>The only usage data is aggregate daily counts (how many devices registered,
 how many alerts fired) -- individual requests are never tracked or stored by IP.</p>
 <p>This server never sends notifications on its own -- your devices deliver their own alerts.</p>
-<p><a href="https://github.com/Saman-ghorayshi/battery-music-notifier/blob/main/SECURITY.md">Full security model</a></p>
+<p><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/SECURITY.md">Full security model</a></p>
 </body></html>`);
     }
 

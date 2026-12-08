@@ -33,12 +33,12 @@ VSVersionInfo(
     StringFileInfo([
       StringTable('040904B0', [
         StringStruct('CompanyName', 'Saman'),
-        StringStruct('FileDescription', 'Battery Music Notifier - thief catcher and battery alerts'),
+        StringStruct('FileDescription', 'BIDAR Guard - anti-theft alarm, intruder guard, and battery alerts'),
         StringStruct('FileVersion', '{_verstr}'),
         StringStruct('InternalName', 'battery-music-gui'),
         StringStruct('LegalCopyright', 'MIT License'),
         StringStruct('OriginalFilename', 'battery-music-gui.exe'),
-        StringStruct('ProductName', 'Battery Music Notifier'),
+        StringStruct('ProductName', 'BIDAR'),
         StringStruct('ProductVersion', '{_verstr}')
       ])
     ]),

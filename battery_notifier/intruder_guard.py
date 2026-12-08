@@ -115,7 +115,7 @@ def grab_frame(camera_index: int = 0):
         import cv2
     except ImportError:
         log.warning("opencv not installed - camera capture disabled. "
-                    "Install with: pip install battery-music-notifier[guard]")
+                    "Install with: pip install bidar[guard]")
         return None
     cam = cv2.VideoCapture(camera_index)
     try:

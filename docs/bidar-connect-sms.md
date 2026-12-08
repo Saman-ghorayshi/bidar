@@ -1,7 +1,7 @@
 # BIDAR Connect — Full SMS Architecture Spec
 
 > Version 1.0 · Status: DRAFT for implementation
-> Repo: battery-music-notifier · Product line: BIDAR
+> Repo: bidar · Product line: BIDAR
 > Goal: **the user never touches the phone.** The laptop becomes a complete
 > SMS client — read, triage, reply, manage — with a pluggable backend that
 > ends in a SIM card on the desk and no phone at all.
@@ -320,7 +320,7 @@ what LEAVES the device.
 
 ## 8. Laptop client
 
-### 8.1 Store (SQLite, `~/.config/battery-music-notifier/sms.db`)
+### 8.1 Store (SQLite, `~/.config/bidar/sms.db`)
 
 ```sql
 CREATE TABLE contacts(number TEXT PRIMARY KEY, name TEXT, photo BLOB);

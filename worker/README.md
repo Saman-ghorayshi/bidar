@@ -1,4 +1,4 @@
-# Battery Relay Worker
+# BIDAR Relay Worker
 
 Two deployment modes, same worker.js codebase:
 

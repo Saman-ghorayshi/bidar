@@ -382,7 +382,7 @@ class NotificationServer:
                 import smtplib
                 from email.mime.text import MIMEText
                 msg = MIMEText("Battery alert: threshold crossed!")
-                msg["Subject"] = "Battery Music Notifier Alert"
+                msg["Subject"] = "BIDAR Alert"
                 msg["From"] = self.cfg.email_sender
                 msg["To"] = self.cfg.email_receiver
                 if self.cfg.email_smtp_port == 465:

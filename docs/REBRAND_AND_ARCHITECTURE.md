@@ -42,24 +42,24 @@ Extracting `bidar_core` separates generic cross-device relay mechanics from `bat
 
 ## 3. Phased Rename & Backward-Compatibility Plan
 
-### Phase 1 — Shared Core Extraction & Dual Entry Points (Implemented Now, Non-Breaking)
-- Add top-level `bidar_core/` package with zero imports from `battery_notifier/`.
-- Keep `battery_notifier.worker_client.WorkerClient` as a thin subclass of `bidar_core.RelayClient`, preserving constructor args, route-fallback attributes, and unit-test patch targets.
-- Update `pyproject.toml` to ship both `bidar_core*` and `battery_notifier*` and expose `bidar` / `bidar-gui` alongside `battery-music` / `battery-music-gui`.
-- Support `BIDAR_HOME` while seamlessly honoring existing `BATTERY_NOTIFIER_HOME` / `~/.config/battery-music-notifier` installs so no existing device loses tokens or pairing.
+### Phase 1 — Shared Core Extraction & Dual Entry Points (Completed)
+- Added top-level `bidar_core/` package with zero imports from `battery_notifier/`.
+- Kept `battery_notifier.worker_client.WorkerClient` as a thin subclass of `bidar_core.RelayClient`, preserving constructor args, route-fallback attributes, and unit-test patch targets.
+- Updated `pyproject.toml` to ship both `bidar_core*` and `battery_notifier*` and expose `bidar` / `bidar-gui` alongside `battery-music` / `battery-music-gui`.
+- Added `BIDAR_HOME` support while honoring `BATTERY_NOTIFIER_HOME` / `~/.config/battery-music-notifier` installs seamlessly.
 
-### Phase 2 — GitHub Repository & Brand Surface Cutover
-1. **GitHub Settings -> Rename repository:** `battery-music-notifier` -> `bidar`.
-   *(GitHub automatically redirects old web and git clone URLs until a conflicting repo is created.)*
-2. **Local & CI remotes:**
-   - Update clone URLs in `README.md`, `docs/`, issue templates, and `pyproject.toml` `[project.urls]`.
-   - Keep `.github/workflows/android-build.yml` artifact name transition documented (`bidar-debug` / `battery-music-notifier-debug`).
+### Phase 2 — GitHub Repository & Brand Surface Cutover (Completed)
+1. **GitHub repository renamed:** `Saman-ghorayshi/battery-music-notifier` -> `Saman-ghorayshi/bidar` (GitHub auto-redirects old web and git clone URLs).
+2. **Packaging, docs & CI cutover:**
+   - Updated clone/badge URLs in `README.md`, `SECURITY.md`, `docs/`, `hero.svg`, and `pyproject.toml` (`name = "bidar"`, `[project.urls]`).
+   - Switched `.github/workflows/android-build.yml` APK artifact name to `bidar-debug` (Windows `.exe` keeps `dist/battery-music-gui.exe` while setting `ProductName = "BIDAR"`).
+   - Updated desktop GUI/tray/notifications/QR/autostart (`bidar.*` with automatic cleanup of legacy `battery-music-notifier.*` startup files).
 3. **Worker & Relay URLs (Non-Breaking Dual Aliasing):**
-   - Keep `https://battery-relay.sthidontknow.workers.dev` active indefinitely for existing mobile APKs and installed desktop clients.
-   - Optionally bind a custom domain (`relay.bidar.<domain>`) to the **same** Cloudflare Worker deployment, so old and new endpoints share D1/R2 state seamlessly.
+   - Kept `https://battery-relay.sthidontknow.workers.dev` active for existing paired devices and APKs, while updating Worker & Node admin/privacy HTML titles and `SECURITY.md` links to `Saman-ghorayshi/bidar`.
+   - Optionally bind a custom domain (`relay.bidar.<domain>`) to the same Cloudflare Worker deployment later.
 4. **Android Companion (`android/`):**
-   - Display label (`app_name`) can immediately update to **BIDAR** / **BIDAR Guard**.
-   - Keep `applicationId` stable (`com.samanghorayshi.batterynotifier`) during Phase 2 so existing sideloaded APKs upgrade in-place without losing AndroidKeyStore EC P-256 hardware disarm keys!
+   - Updated user-visible app label (`app_name`, `OnboardingScreen`, `DashScreen`) to **BIDAR**.
+   - Kept `applicationId` stable (`com.saman.batterymusic`) so existing sideloaded APKs upgrade in-place without losing AndroidKeyStore EC P-256 hardware disarm keys.
 
 ### Phase 3 — Standalone SDK & Multi-Product Workspace
 - Split/publish `bidar-core` cleanly (PyPI package `bidar-core` + optional app packages `bidar-guard`, `bidar-connect`).

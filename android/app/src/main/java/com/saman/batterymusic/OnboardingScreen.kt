@@ -73,7 +73,7 @@ fun OnboardingScreen(prefs: Prefs, onDone: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Battery Music Notifier", style = MaterialTheme.typography.headlineSmall)
+        Text("BIDAR", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Open source. Read every line before you trust it with anything.",
             style = MaterialTheme.typography.bodyMedium,

@@ -1,7 +1,7 @@
 {
   "name": "battery-relay-node",
   "version": "2.0.0",
-  "description": "Self-hostable Node.js + PostgreSQL relay for Battery Music Notifier -- drop-in alternative to the Cloudflare Worker.",
+  "description": "Self-hostable Node.js + PostgreSQL relay for BIDAR -- drop-in alternative to the Cloudflare Worker.",
   "type": "commonjs",
   "main": "src/server.js",
   "scripts": {

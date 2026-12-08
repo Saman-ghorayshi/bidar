@@ -70,14 +70,14 @@ def show_qr_window(payload: str, ttl_seconds: int = 300,
     except Exception as e:
         log.warning("QR window could not open: %s", e)
         return
-    root.title("Pair with Battery Music Notifier")
+    root.title("Pair with BIDAR")
     root.attributes("-topmost", True)
     root.configure(bg="white")
 
     from PIL import ImageTk
     photo = ImageTk.PhotoImage(img)
     tk.Label(root, image=photo, bg="white").pack(padx=20, pady=(20, 8))
-    tk.Label(root, text="Scan with Battery Music Notifier -> Pair screen -> Scan QR",
+    tk.Label(root, text="Scan with BIDAR -> Pair screen -> Scan QR",
              font=("Segoe UI", 11), bg="white").pack(padx=20, pady=(0, 4))
     countdown = tk.Label(root, bg="white", fg="#666",
                          font=("Segoe UI", 10))

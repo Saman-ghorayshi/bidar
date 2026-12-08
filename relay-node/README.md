@@ -1,11 +1,11 @@
-# battery-relay (Node + Postgres)
+# BIDAR Relay (Node + Postgres)
 
-Self-hosted relay server for Battery Music Notifier. Same API and same
+Self-hosted relay server for BIDAR (`bidar`). Same API and same
 security model as the Cloudflare Worker in `worker/`, but on plain
 Node.js/Express with PostgreSQL instead of D1.
 
 Point your devices at it by setting `worker_url` in the app config (or
-answering "n" to the hosted worker question during `battery-music init`).
+answering "n" to the hosted worker question during `bidar init`).
 Nothing else changes - register, alerts, polling, thief catcher, pairing
 and the admin CLI all work exactly the same.
 

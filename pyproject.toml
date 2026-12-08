@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "battery-music-notifier"
+name = "bidar"
 dynamic = ["version"]
 description = "BIDAR — Censorship-resilient cross-device relay, security guard, and battery notifier suite."
 readme = "README.md"
@@ -43,6 +43,11 @@ battery-music = "battery_notifier.cli:main"
 [project.gui-scripts]
 bidar-gui = "battery_notifier.gui.app:main"
 battery-music-gui = "battery_notifier.gui.app:main"
+
+[project.urls]
+Homepage = "https://github.com/Saman-ghorayshi/bidar"
+Repository = "https://github.com/Saman-ghorayshi/bidar"
+Issues = "https://github.com/Saman-ghorayshi/bidar/issues"
 
 [tool.setuptools]
 dynamic = { version = { attr = "battery_notifier.__version__" } }

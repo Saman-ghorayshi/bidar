@@ -7,7 +7,7 @@ from .sysprobe import safe_system as _safe_system
 
 log = logging.getLogger(__name__)
 
-APP_NAME = "Battery Music Notifier"
+APP_NAME = "BIDAR"
 
 
 def _is_windows() -> bool:
@@ -18,25 +18,31 @@ def _is_macos() -> bool:
     return _safe_system() == "Darwin"
 
 
-def _get_startup_path() -> Path:
+def _startup_path(legacy: bool = False) -> Path:
     """Return the platform-specific startup file path."""
     if _is_windows():
-        # Windows: shell:startup folder
         startup = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
-        return startup / "battery-music-notifier.vbs"
+        return startup / ("battery-music-notifier.vbs" if legacy else "bidar.vbs")
     elif _is_macos():
-        # macOS: LaunchAgent plist in ~/Library/LaunchAgents/
-        return Path.home() / "Library" / "LaunchAgents" / "com.battery-music-notifier.plist"
+        name = "com.battery-music-notifier.plist" if legacy else "com.bidar.plist"
+        return Path.home() / "Library" / "LaunchAgents" / name
     else:
-        # Linux: XDG autostart
         autostart = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "autostart"
-        return autostart / "battery-music-notifier.desktop"
+        return autostart / ("battery-music-notifier.desktop" if legacy else "bidar.desktop")
+
+
+def _get_startup_path() -> Path:
+    """Return the active platform-specific startup file path."""
+    return _startup_path(legacy=False)
 
 
 def enable_autostart() -> bool:
     """Enable auto-start on boot. Returns True on success."""
     try:
         path = _get_startup_path()
+        legacy = _startup_path(legacy=True)
+        if legacy.exists():
+            legacy.unlink()
         path.parent.mkdir(parents=True, exist_ok=True)
 
         if _is_windows():
@@ -77,7 +83,7 @@ def enable_autostart() -> bool:
                 f'<plist version="1.0">\n'
                 f'<dict>\n'
                 f'  <key>Label</key>\n'
-                f'  <string>com.battery-music-notifier</string>\n'
+                f'  <string>com.bidar</string>\n'
                 f'  <key>ProgramArguments</key>\n'
                 f'  <array>\n'
                 f'    {program_args}\n'
@@ -93,7 +99,7 @@ def enable_autostart() -> bool:
         else:
             # Linux: .desktop file
             import sys
-            exe = _find_exe() or "battery-music"
+            exe = _find_exe() or "bidar"
             # Add -m flag for non-frozen Python (frozen PyInstaller exe takes "run" directly)
             if getattr(sys, 'frozen', False):
                 exec_line = f"Exec={exe} run"
@@ -119,10 +125,10 @@ def enable_autostart() -> bool:
 def disable_autostart() -> bool:
     """Disable auto-start on boot. Returns True on success."""
     try:
-        path = _get_startup_path()
-        if path.exists():
-            path.unlink()
-            log.info("Autostart disabled: %s", path)
+        for path in (_startup_path(legacy=False), _startup_path(legacy=True)):
+            if path.exists():
+                path.unlink()
+                log.info("Autostart disabled: %s", path)
         return True
     except Exception as e:
         log.error("Failed to disable autostart: %s", e)
@@ -131,7 +137,7 @@ def disable_autostart() -> bool:
 
 def is_autostart_enabled() -> bool:
     """Check if auto-start is currently enabled."""
-    return _get_startup_path().exists()
+    return _startup_path(legacy=False).exists() or _startup_path(legacy=True).exists()
 
 
 def _find_exe() -> str | None:

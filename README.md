@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="Battery Music Notifier" width="880">
+  <img src="docs/assets/hero.svg" alt="BIDAR" width="880">
 </p>
 
 <p align="center">
@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="#quick-start"><img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-2ea44f"></a>
-  <a href="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/test.yml"><img alt="tests" src="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/test.yml/badge.svg"></a>
-  <a href="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/android-build.yml"><img alt="apk" src="https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/android-build.yml/badge.svg"></a>
+  <a href="https://github.com/Saman-ghorayshi/bidar/actions/workflows/test.yml"><img alt="tests" src="https://github.com/Saman-ghorayshi/bidar/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml"><img alt="apk" src="https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml/badge.svg"></a>
   <img alt="backend" src="https://img.shields.io/badge/backend-Cloudflare%20Workers%20%2B%20D1%20%2B%20R2-f0883e">
-  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/Saman-ghorayshi/battery-music-notifier"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/Saman-ghorayshi/bidar"></a>
 </p>
 
 ---
@@ -46,26 +46,26 @@ anywhere demands your **disarm pass** or **phone fingerprint key** (hash/SPKI-on
 
 ```bash
 pip install -e ".[gui,audio]"        # or download battery-music-gui.exe from Releases
-battery-music init                   # wizard: sound, relay, disarm pass
-battery-music guard-enroll           # teach it your face (DPAPI-encrypted, local)
-battery-music guard                  # arm the intruder guard (admin terminal)
+bidar init                           # wizard: sound, relay, disarm pass (legacy alias: battery-music)
+bidar guard-enroll                   # teach it your face (DPAPI-encrypted, local)
+bidar guard                          # arm the intruder guard (admin terminal)
 ```
 
 Launch the Desktop GUI (battery ring, Thief Catcher toggle, QR pairing, settings editor, diagnostics):
 
 ```bash
-battery-music-gui                    # or: python -m battery_notifier.gui.app
+bidar-gui                            # or: python -m battery_notifier.gui.app
 ```
 
 ### Phone (Android / Termux)
 
-- **Native Android App:** install the APK from the latest green [android-build](https://github.com/Saman-ghorayshi/battery-music-notifier/actions/workflows/android-build.yml) run, pair with the 6-digit code from `battery-music pair`, and complete the *Finish setup* checklist (notifications, battery optimization, fingerprint key / pass).
+- **Native Android App:** install the APK from the latest green [android-build](https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml) run, pair with the 6-digit code from `bidar pair`, and complete the *Finish setup* checklist (notifications, battery optimization, fingerprint key / pass).
 - **Termux:**
   ```bash
   pkg update && pkg upgrade -y && pkg install python termux-api mpv git -y
-  git clone https://github.com/Saman-ghorayshi/battery-music-notifier.git
-  cd battery-music-notifier && pip install -e .
-  termux-wake-lock && battery-music arm
+  git clone https://github.com/Saman-ghorayshi/bidar.git
+  cd bidar && pip install -e .
+  termux-wake-lock && bidar arm
   ```
 
 ---
@@ -99,7 +99,7 @@ battery-music-gui                    # or: python -m battery_notifier.gui.app
 
 ## Behind Censorship / VPN
 
-The relay uses plain HTTPS to Cloudflare and auto-probes local proxy clients (`12334`, `10808`, `10809`, `7890`, `2080`, `1080`, `1081`) with protocol handshakes (`HTTPS_PROXY` env vars and `proxy_url = "direct"` are also respected). Run `battery-music doctor` for a live per-tier check. See [docs/PROXY_AND_CENSORSHIP.md](docs/PROXY_AND_CENSORSHIP.md).
+The relay uses plain HTTPS to Cloudflare and auto-probes local proxy clients (`12334`, `10808`, `10809`, `7890`, `2080`, `1080`, `1081`) with protocol handshakes (`HTTPS_PROXY` env vars and `proxy_url = "direct"` are also respected). Run `bidar doctor` for a live per-tier check. See [docs/PROXY_AND_CENSORSHIP.md](docs/PROXY_AND_CENSORSHIP.md).
 
 ---
 

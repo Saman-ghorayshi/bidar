@@ -213,7 +213,7 @@ def main(argv=None) -> int:
             print(f"Config already exists at {target} (use --force to overwrite)")
             return 1
 
-        print(" Welcome to the Battery Music Notifier setup!")
+        print(" Welcome to BIDAR setup!")
 
         # Numeric input helpers with validation (prevents TOML injection / crash)
         def ask_int(prompt, default):
@@ -459,7 +459,7 @@ socket_secret = "{esc(socket_secret)}"
         setup_logging(args.verbose, cfg.log_file)
 
         print("=" * 50)
-        print("  Battery Music Notifier - Auto Start")
+        print("  BIDAR - Auto Start")
         print("=" * 50)
         print(f"  Environment: {env.platform_name}")
         print(f"  Local IP:    {env.local_ip or 'not detected'}")
@@ -663,7 +663,7 @@ socket_secret = "{esc(socket_secret)}"
             print("  your old samples are kept, the model learns both looks.")
         except Exception as e:
             print(f"  [ERROR] Enrollment failed: {e}")
-            print("  Is opencv-contrib installed? pip install battery-music-notifier[guard]")
+            print("  Is opencv-contrib installed? pip install bidar[guard]")
             return 1
         return 0
 

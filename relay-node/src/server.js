@@ -1,4 +1,4 @@
-// Battery Relay -- Node.js/Express + PostgreSQL.
+// BIDAR Relay -- Node.js/Express + PostgreSQL.
 // Drop-in self-hosted alternative to the Cloudflare Worker: identical API,
 // identical security model (hashed tokens, throttles, bounded event log).
 const express = require("express");

@@ -92,7 +92,7 @@ function sparkline(daily) {
 
 function loginPage() {
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
-<title>Battery Relay Admin</title><style>${STYLE}</style></head><body>
+<title>BIDAR Relay Admin</title><style>${STYLE}</style></head><body>
 <h2>Admin Login</h2>
 <input id="key" type="password" placeholder="Admin key"><br>
 <button onclick="login()">Login</button>
@@ -136,8 +136,8 @@ function dashboardPage(data, audit) {
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>Battery Relay Admin</title><style>${STYLE}</style></head><body>
-<h1>Battery Relay Admin <span class="label">(node)</span></h1>
+<title>BIDAR Relay Admin</title><style>${STYLE}</style></head><body>
+<h1>BIDAR Relay Admin <span class="label">(node)</span></h1>
 <div>
 ${card("Total Users", s.total_users)}
 ${card("Active (5min)", s.active_5min)}

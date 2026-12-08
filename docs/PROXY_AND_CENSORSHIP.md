@@ -50,7 +50,7 @@ When VPN is active:
 In `serve`/`client` mode (Tier 2), the client tries 4 methods, fastest first:
 1. **USB ADB tunnel** (`127.0.0.1`) — PING verified, works under VPN
 2. **UDP beacon broadcast** — server broadcasts `BATTERY_MUSIC_BEACON_V1` on UDP port `8002`
-3. **Cached IP** — `~/.config/battery-music-notifier/last_server.json`
+3. **Cached IP** — `~/.config/bidar/last_server.json` (or legacy `~/.config/battery-music-notifier/last_server.json`)
 4. **Subnet scan** — concurrently probes all 254 IPs in `/24`, each open port PING-verified
 
 Every command is acknowledged:

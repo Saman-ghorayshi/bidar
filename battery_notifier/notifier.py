@@ -31,7 +31,7 @@ class Notifier:
                 return pync
             if self.system == "Linux":
                 import notify2
-                notify2.init("battery-music-notifier")
+                notify2.init("bidar")
                 return notify2
         except Exception as e:
             log.warning("Notification backend unavailable: %s", e)

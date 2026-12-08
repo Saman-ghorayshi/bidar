@@ -144,7 +144,7 @@ fun DashScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Battery Music Notifier", style = MaterialTheme.typography.titleLarge)
+            Text("BIDAR", style = MaterialTheme.typography.titleLarge)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ThemeToggleButton(darkTheme = darkTheme, onToggle = onToggleTheme)
                 OutlinedButton(onClick = { unpairConfirm = true }) { Text("Unpair") }

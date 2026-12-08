@@ -17,8 +17,8 @@ scattered generalists lose to focused specialists with breadth as bonus.
 
 ## Project case studies
 
-### 1. Battery Music Notifier  ← flagship
-`github.com/Saman-ghorayshi/battery-music-notifier` · Python · CF Workers/D1 · Node/Postgres/Redis · PyInstaller · pytest · GitHub Actions
+### 1. BIDAR (formerly Battery Music Notifier)  ← flagship
+`github.com/Saman-ghorayshi/bidar` · Python · CF Workers/D1 · Node/Postgres/Redis · PyInstaller · pytest · GitHub Actions
 
 Cross-platform battery alarm + anti-theft system: phone watches its charger,
 laptop screams when it's pulled. Works through censored networks (Iran-tested).

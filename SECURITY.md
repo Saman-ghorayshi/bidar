@@ -22,7 +22,7 @@ Pairing codes hold a user id and expire after 5 minutes.
 - Tokens are 24 random bytes (Web Crypto / node crypto), hex-encoded.
 - The database only ever sees `sha256(token)`. The plaintext is shown once,
   at registration or pair-link, and lives in your local config file
-  (`~/.config/battery-music-notifier/config.toml`). Guard that file.
+  (`~/.config/bidar/config.toml`, or `~/.config/battery-music-notifier/config.toml` on legacy installs). Guard that file.
 - A leaked database therefore does not leak usable credentials.
 - Pairing mints a *separate* linked token for the phone. Re-linking rotates
   it, which kicks out the previously paired device.

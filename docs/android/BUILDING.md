@@ -1,7 +1,7 @@
 # Building the Android app from Iran
 
 GitHub Actions builds the debug APK on every push to `v2.1*`/`master`
-(artifact `battery-music-notifier-debug`), so building locally is optional.
+(artifact `bidar-debug`), so building locally is optional.
 When you do build locally, Gradle needs to reach Google's Maven and
 services.gradle.org, both of which are unreliable from Iran. Two fixes,
 in order of preference:
