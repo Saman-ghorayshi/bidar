@@ -268,20 +268,30 @@ class HeartbeatService(threading.Thread):
         self._stop_event.set()
 
     def run(self) -> None:
+        from ..worker_client import WorkerClient
+
         proxy = get_effective_proxy(self.cfg)
-        proxies = {"http": proxy, "https": proxy} if proxy else None
-        while not self._stop_event.wait(HEARTBEAT_INTERVAL):
-            if not self.cfg.worker_url:
-                continue
-            ok = False
-            try:
-                import requests
-                r = requests.get(f"{self.cfg.worker_url.rstrip('/')}/health",
-                                 proxies=proxies, timeout=5)
-                ok = r.status_code == 200
-            except Exception as e:
-                log.debug("Heartbeat failed: %s", e)
-            self.bus.update("heartbeat", ok=ok, checked_at=time.time())
+        client = None
+        client_url = ""
+        try:
+            while not self._stop_event.wait(HEARTBEAT_INTERVAL):
+                url = (self.cfg.worker_url or "").strip()
+                if not url:
+                    continue
+                if client is None or client_url != url:
+                    if client is not None:
+                        client.close()
+                    client = WorkerClient(url, "", self.cfg, proxy=proxy, timeout=5.0)
+                    client_url = url
+                ok = False
+                try:
+                    ok = bool(client.health().get("ok"))
+                except Exception as e:
+                    log.debug("Heartbeat failed: %s", e)
+                self.bus.update("heartbeat", ok=ok, checked_at=time.time())
+        finally:
+            if client is not None:
+                client.close()
 
 
 class ServiceManager:

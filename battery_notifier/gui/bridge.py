@@ -79,7 +79,7 @@ class Bridge:
             except Exception as e:
                 log.warning("Token persist failed: %s", e)
 
-        resp = worker._post("/api/pair/generate", {})
+        resp = worker.pair_generate()
         if not resp.get("ok"):
             return {"ok": False, "error": resp.get("error", "pairing failed")}
 
@@ -198,7 +198,7 @@ class Bridge:
             try:
                 from ..worker_client import WorkerClient
                 worker = WorkerClient(old_cfg.worker_url, old_cfg.worker_token, old_cfg)
-                r = worker._post("/api/pin/setup", {"pin": new_pin})
+                r = worker.set_alarm_pin(new_pin)
                 log.info("alarm PIN synced to relay: %s", r.get("ok"))
             except Exception as e:
                 log.warning("alarm PIN sync failed: %s", e)

@@ -14,7 +14,13 @@ from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .config import sanitize_proxy_url
+from bidar_core.net import (
+    COMMON_PROXY_PORTS,
+    proxy_from_env as _proxy_from_env,
+    resolve_home_dir,
+    resolve_proxy,
+    sanitize_proxy_url,
+)
 from .sysprobe import safe_system as _safe_system
 
 _platform_system_cache = None
@@ -58,8 +64,10 @@ BEACON_MESSAGE = b"BATTERY_MUSIC_BEACON_V1"
 ACK_PREFIX = "ACK:"
 
 # Cache file for last-known-good server address
-_CACHE_DIR = Path(
-    os.environ.get("BATTERY_NOTIFIER_HOME", Path.home() / ".config" / "battery-music-notifier")
+_CACHE_DIR = resolve_home_dir(
+    "bidar",
+    legacy_slug="battery-music-notifier",
+    env_vars=("BIDAR_HOME", "BATTERY_NOTIFIER_HOME"),
 )
 CACHE_FILE = _CACHE_DIR / "last_server.json"
 
@@ -67,17 +75,6 @@ CACHE_FILE = _CACHE_DIR / "last_server.json"
 _SCAN_CONNECT_TIMEOUT = 0.1
 _SCAN_PING_TIMEOUT = 0.4
 _SCAN_BATCH_SIZE = 32
-
-# Common proxy ports used by v2rayN, Hiddify, Clash, Nekoray, etc.
-COMMON_PROXY_PORTS = {
-    12334: "socks5://127.0.0.1:12334",
-    10808: "socks5://127.0.0.1:10808",
-    10809: "http://127.0.0.1:10809",
-    7890:  "http://127.0.0.1:7890",
-    2080:  "socks5://127.0.0.1:2080",
-    1080:  "socks5://127.0.0.1:1080",
-    1081:  "socks5://127.0.0.1:1081",
-}
 
 
 @dataclass
@@ -344,23 +341,6 @@ def _detect_local_proxy() -> Optional[str]:
     return None
 
 
-def _proxy_from_env() -> Optional[str]:
-    """
-    Standard environment proxies (HTTP_PROXY / HTTPS_PROXY / ALL_PROXY),
-    normalized through sanitize_proxy_url. Many proxy clients and corporate
-    setups export these; respecting them means zero-config for those users.
-    """
-    for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy",
-                 "ALL_PROXY", "all_proxy"):
-        val = os.environ.get(name)
-        if val and val.strip():
-            try:
-                return sanitize_proxy_url(val.strip())
-            except Exception:
-                return val.strip()
-    return None
-
-
 def get_effective_proxy(config) -> Optional[str]:
     """
     Determine which proxy to actually use at runtime.
@@ -370,16 +350,7 @@ def get_effective_proxy(config) -> Optional[str]:
     Opt-out (C5 fix): proxy_url == "direct"/"off"/"none" forces a direct
     connection and skips env vars, detection, and the local port scan.
     """
-    if config and config.proxy_url:
-        if config.proxy_url.lower() in ("direct", "off", "none"):
-            return None
-        return config.proxy_url
-    env_proxy = _proxy_from_env()
-    if env_proxy:
-        log.debug("Using proxy from environment variable")
-        return env_proxy
-    env = detect_environment()
-    return env.auto_proxy
+    return resolve_proxy(config, auto_proxy_fn=lambda: detect_environment().auto_proxy)
 
 
 # ---------------------------------------------------------------------------

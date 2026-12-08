@@ -851,7 +851,7 @@ socket_secret = "{esc(socket_secret)}"
         if cfg.worker_url and cfg.worker_token:
             try:
                 from .worker_client import WorkerClient
-                r = WorkerClient(cfg.worker_url, cfg.worker_token, cfg)._post("/api/pin/setup", {"pin": new_pin})
+                r = WorkerClient(cfg.worker_url, cfg.worker_token, cfg).set_alarm_pin(new_pin)
                 synced = "synced to relay" if r.get("ok") else f"sync failed: {r.get('error')}"
             except Exception as e:
                 synced = f"sync failed: {e}"
@@ -1253,7 +1253,7 @@ socket_secret = "{esc(socket_secret)}"
             else:
                 print("  [ERROR] Registration failed.")
                 return 1
-        resp = worker._post("/api/pair/generate", {})
+        resp = worker.pair_generate()
         if resp.get("ok"):
             code = resp["code"]
             print("\n  ========================================")
@@ -1325,7 +1325,7 @@ socket_secret = "{esc(socket_secret)}"
             print("  [ERROR] No worker_url configured.")
             return 2
         worker = WorkerClient(cfg.worker_url, cfg.worker_token, cfg)
-        resp = worker._post("/api/pair/link", {"code": args.code})
+        resp = worker.pair_link(args.code)
         if resp.get("ok"):
             token = resp["token"]
             cfg.worker_token = token

@@ -6,8 +6,16 @@ from pathlib import Path
 from typing import List, Optional
 import logging
 
+from bidar_core.net import resolve_home_dir, sanitize_proxy_url
+
 log = logging.getLogger(__name__)
-APP_DIR = Path(os.environ.get("BATTERY_NOTIFIER_HOME", Path.home() / ".config" / "battery-music-notifier"))
+# Config directory: BIDAR_HOME > BATTERY_NOTIFIER_HOME > ~/.config/bidar
+# (auto-falls back to existing ~/.config/battery-music-notifier installs).
+APP_DIR = resolve_home_dir(
+    "bidar",
+    legacy_slug="battery-music-notifier",
+    env_vars=("BIDAR_HOME", "BATTERY_NOTIFIER_HOME"),
+)
 
 # ---------------------------------------------------------------------------
 # Secret storage (worker_token / admin_key)
@@ -127,51 +135,6 @@ DEFAULT_WORKER_URL = "https://battery-relay.sthidontknow.workers.dev"
 
 # Bundled default alarm sound
 DEFAULT_ALARM_FILE = str(Path(__file__).parent / "assets" / "default_alarm.wav")
-
-def sanitize_proxy_url(url: str) -> str:
-    """Intelligently repairs common malformed proxy strings from end-users."""
-    url = url.strip()
-    if not url:
-        return ""
-
-    # Opt-out keywords (C5 fix): force a direct connection and disable
-    # auto-detection so a local proxy can never hijack traffic.
-    if url.lower() in ("direct", "off", "none"):
-        return "direct"
-
-    # Case A: User typed just a raw port number (e.g., "10808" or "7890")
-    if url.isdigit():
-        port = int(url)
-        proto = "http" if port in (10809, 7890) else "socks5"
-        return f"{proto}://127.0.0.1:{port}"
-
-    # Case B: User separated protocol with a space (e.g., "socks 10808" or "socks5 12334")
-    if " " in url:
-        parts = url.split(None, 1)
-        proto = "socks5" if "socks" in parts[0].lower() else "http"
-        remainder = parts[1].strip()
-        if remainder.isdigit():
-            return f"{proto}://127.0.0.1:{remainder}"
-        return f"{proto}://{remainder}"
-
-    # Case C: User explicitly typed an incomplete or outdated protocol (e.g., "socks://...")
-    if "://" in url:
-        proto, remainder = url.split("://", 1)
-        if proto.lower() in ("socks", "socks5"):
-            return f"socks5://{remainder}"
-        return f"{proto.lower()}://{remainder}"
-
-    # Case D: User supplied a host string without any protocol flag (e.g., "127.0.0.1:10808")
-    if ":" in url:
-        try:
-            port = int(url.split(":")[-1])
-            if port in (10809, 7890):
-                return f"http://{url}"
-        except ValueError:
-            pass
-        return f"socks5://{url}"
-
-    return url
 
 
 def _resolve_annotation(ann):

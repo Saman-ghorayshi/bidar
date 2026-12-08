@@ -10,23 +10,27 @@ consumer that transmits (AI digest, relay, logs) -- see sms_gateway.
 """
 from __future__ import annotations
 
-import json
 import logging
 import socket
 import sqlite3
-import struct
 import threading
 import time
 import uuid
 from pathlib import Path
 
+from bidar_core.framing import (
+    FRAME_HEADER,
+    PROTO_VERSION,
+    recv_exact as _recv_exact,
+    recv_frame,
+    send_frame,
+)
+
 from .redact import redact
 
 log = logging.getLogger(__name__)
 
-PROTO_VERSION = 1
 PORT = 8100
-FRAME_HEADER = 4  # big-endian u32 length prefix
 
 
 # ---------------------------------------------------------------------------
@@ -132,35 +136,8 @@ class SmsStore:
 
 
 # ---------------------------------------------------------------------------
-# framing
+# framing -- delegated to bidar_core.framing (re-exported above)
 # ---------------------------------------------------------------------------
-
-def send_frame(sock: socket.socket, obj: dict) -> None:
-    data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-    sock.sendall(struct.pack(">I", len(data)) + data)
-
-
-def recv_frame(sock: socket.socket) -> dict | None:
-    hdr = _recv_exact(sock, FRAME_HEADER)
-    if hdr is None:
-        return None
-    (length,) = struct.unpack(">I", hdr)
-    if length > 1 << 20:
-        raise ValueError(f"frame too large: {length}")
-    raw = _recv_exact(sock, length)
-    if raw is None:
-        return None
-    return json.loads(raw.decode("utf-8"))
-
-
-def _recv_exact(sock: socket.socket, n: int) -> bytes | None:
-    buf = b""
-    while len(buf) < n:
-        chunk = sock.recv(n - len(buf))
-        if not chunk:
-            return None
-        buf += chunk
-    return buf
 
 
 # ---------------------------------------------------------------------------
