@@ -110,6 +110,7 @@ The relay uses plain HTTPS to Cloudflare and auto-probes local proxy clients (`1
 - [Cloudflare Worker & HTTP API Reference](docs/WORKER_API.md) (and [worker/README.md](worker/README.md) / [relay-node/README.md](relay-node/README.md))
 - [CLI Commands, Connection Tiers & Scenarios](docs/CLI_AND_SCENARIOS.md)
 - [Android App Guide](docs/android/)
+- [BIDAR Brand Plan, Shared Core (`bidar_core`) & Product Roadmap](docs/REBRAND_AND_ARCHITECTURE.md)
 
 ---
 

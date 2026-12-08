@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "battery-music-notifier"
 dynamic = ["version"]
-description = "A distributed, proxy-isolated cross-platform battery telemetry daemon and alerting tool."
+description = "BIDAR — Censorship-resilient cross-device relay, security guard, and battery notifier suite."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -37,16 +37,18 @@ linux   = ["notify2"]
 dev     = ["pytest", "pytest-mock", "pytest-timeout", "pyinstaller>=6.0"]
 
 [project.scripts]
+bidar = "battery_notifier.cli:main"
 battery-music = "battery_notifier.cli:main"
 
 [project.gui-scripts]
+bidar-gui = "battery_notifier.gui.app:main"
 battery-music-gui = "battery_notifier.gui.app:main"
 
 [tool.setuptools]
 dynamic = { version = { attr = "battery_notifier.__version__" } }
 
 [tool.setuptools.packages.find]
-include = ["battery_notifier*"]
+include = ["bidar_core*", "battery_notifier*"]
 
 [tool.setuptools.package-data]
 battery_notifier = ["assets/*.wav", "gui/web/*.html", "gui/web/*.css", "gui/web/*.js"]
