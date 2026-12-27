@@ -1,92 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="266" viewBox="0 0 880 266" role="img" aria-label="BIDAR">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="266" viewBox="0 0 880 266" role="img" aria-label="BIDAR Hardware Perimeter Relay Schematic">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d1117"/>
-      <stop offset="1" stop-color="#10192b"/>
-    </linearGradient>
-    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e6edf3"/>
-      <stop offset="0.55" stop-color="#79c0ff"/>
-      <stop offset="1" stop-color="#bc8cff"/>
-    </linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f0883e"/>
-      <stop offset="1" stop-color="#d29922"/>
-    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(245,158,11,0.06)" stroke-width="1"/>
+    </pattern>
   </defs>
 
-  <rect x="1" y="1" width="878" height="264" rx="16" fill="url(#bg)" stroke="#30363d" stroke-width="2"/>
+  <rect x="1" y="1" width="878" height="264" rx="10" fill="#0B0E0D" stroke="#242C28" stroke-width="1.5"/>
+  <rect x="2" y="2" width="876" height="262" rx="9" fill="url(#grid)"/>
 
-  <!-- pulse rings behind the bolt -->
-  <circle cx="96" cy="120" r="34" fill="none" stroke="#f0883e" stroke-width="2" opacity="0.5">
-    <animate attributeName="r" values="30;52;30" dur="2.4s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0.55;0.05;0.55" dur="2.4s" repeatCount="indefinite"/>
-  </circle>
-  <circle cx="96" cy="120" r="34" fill="none" stroke="#f0883e" stroke-width="2" opacity="0.3">
-    <animate attributeName="r" values="52;30;52" dur="2.4s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0.1;0.6;0.1" dur="2.4s" repeatCount="indefinite"/>
-  </circle>
+  <!-- Top chassis bar -->
+  <rect x="2" y="2" width="876" height="30" rx="9" fill="#121715"/>
+  <line x1="2" y1="32" x2="878" y2="32" stroke="#242C28" stroke-width="1"/>
+  <circle cx="22" cy="17" r="4" fill="#10B981"/>
+  <text x="34" y="21" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.4" fill="#9CA8A1">BIDAR // HARDWARE PERIMETER TELEMETRY</text>
+  <text x="858" y="21" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#F59E0B">ARMED · ECDSA P-256 · SHA-256</text>
 
-  <!-- bolt -->
-  <g>
-    <path d="M104 86 L82 126 L98 126 L88 156 L114 114 L97 114 Z" fill="url(#bolt)">
-      <animate attributeName="opacity" values="1;0.65;1" dur="2.4s" repeatCount="indefinite"/>
-    </path>
+  <!-- Corner brackets -->
+  <path d="M14 54 V42 H26 M854 42 H866 V54 M14 238 V250 H26 M854 250 H866 V238" fill="none" stroke="#F59E0B" stroke-opacity="0.45" stroke-width="1.4"/>
+
+  <!-- Node 1: Laptop Guard -->
+  <g transform="translate(52,82)">
+    <rect width="174" height="106" rx="8" fill="#121715" stroke="#2E3833" stroke-width="1.4"/>
+    <rect x="14" y="14" width="60" height="14" rx="3" fill="rgba(16,185,129,0.14)"/>
+    <text x="44" y="24" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="700" fill="#10B981">NODE 01</text>
+    <text x="14" y="48" font-family="ui-monospace, Consolas, monospace" font-size="13.5" font-weight="700" fill="#F2F4F2">LAPTOP AGENT</text>
+    <text x="14" y="66" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#8C9A92">Windows · macOS · Linux</text>
+    <text x="14" y="83" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#F59E0B">DPAPI Face + Siren</text>
   </g>
 
-  <text x="150" y="102" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="url(#title)">BIDAR</text>
-  <text x="152" y="134" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#8b949e">thief alarm &#183; intruder guard &#183; vigilant relay &#8212; laptop &#8596; phone</text>
+  <!-- Wire 1 -->
+  <line x1="226" y1="135" x2="318" y2="135" stroke="#2E3833" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cy="135" r="3.5" fill="#10B981">
+    <animate attributeName="cx" values="230;314" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <text x="272" y="122" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#6F7D75">TLS / PROXY</text>
 
-  <!-- device strip with clean non-overlapping signal rails between nodes -->
-  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">
-    <!-- dashed connecting rails ONLY in gaps between nodes -->
-    <line x1="248" y1="196" x2="344" y2="196" stroke="#30363d" stroke-width="2" stroke-dasharray="4 5"/>
-    <line x1="404" y1="196" x2="516" y2="196" stroke="#30363d" stroke-width="2" stroke-dasharray="4 5"/>
-    <line x1="564" y1="196" x2="664" y2="196" stroke="#30363d" stroke-width="2" stroke-dasharray="4 5"/>
-
-    <!-- laptop (150..236) -->
-    <rect x="150" y="174" width="86" height="42" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-    <rect x="142" y="216" width="102" height="8" rx="3" fill="#21262d"/>
-    <text x="193" y="244" text-anchor="middle">laptop: guard + siren</text>
-
-    <!-- phone (354..394) -->
-    <rect x="354" y="164" width="40" height="62" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-    <rect x="366" y="169" width="16" height="3" rx="1.5" fill="#30363d"/>
-    <text x="374" y="244" text-anchor="middle">phone: thief alarm</text>
-
-    <!-- telegram (cx=540) -->
-    <circle cx="540" cy="196" r="18" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-    <path d="M531 196 l17 -7 -5 15 -5 -5 -4 3 z" fill="#58a6ff"/>
-    <text x="540" y="244" text-anchor="middle">telegram push</text>
-
-    <!-- camera (674..718) -->
-    <rect x="674" y="180" width="44" height="30" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-    <circle cx="696" cy="195" r="8" fill="none" stroke="#bc8cff" stroke-width="2">
-      <animate attributeName="r" values="8;5;8" dur="2s" repeatCount="indefinite"/>
-    </circle>
-    <text x="696" y="244" text-anchor="middle">face verdict</text>
-
-    <!-- traveling dots strictly in gap rails (never crossing icons) -->
-    <!-- gap 1: laptop <-> phone -->
-    <circle r="4" cy="196" cx="250" fill="#f85149">
-      <animate attributeName="cx" values="250;342" dur="1.4s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.4s" repeatCount="indefinite"/>
-    </circle>
-    <circle r="4" cy="196" cx="342" fill="#3fb950">
-      <animate attributeName="cx" values="342;250" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- gap 2: phone -> telegram -->
-    <circle r="4" cy="196" cx="406" fill="#58a6ff">
-      <animate attributeName="cx" values="406;514" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- gap 3: camera -> telegram -->
-    <circle r="4" cy="196" cx="662" fill="#bc8cff">
-      <animate attributeName="cx" values="662;566" dur="1.6s" begin="0.2s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="1.6s" begin="0.2s" repeatCount="indefinite"/>
-    </circle>
+  <!-- Node 2: Relay -->
+  <g transform="translate(318,72)">
+    <rect width="244" height="126" rx="8" fill="#151B18" stroke="#F59E0B" stroke-opacity="0.7" stroke-width="1.5"/>
+    <rect x="16" y="14" width="76" height="15" rx="3" fill="rgba(245,158,11,0.16)"/>
+    <text x="54" y="25" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="700" fill="#F59E0B">RELAY CORE</text>
+    <text x="16" y="51" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="#F2F4F2">CF WORKER / NODE</text>
+    <text x="16" y="70" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#9CA8A1">D1 Global Rate Limit: 5/min</text>
+    <text x="16" y="88" font-family="ui-monospace, Consolas, monospace" font-size="10.5" fill="#9CA8A1">R2 Encrypted Snapshot Vault</text>
+    <rect x="16" y="100" width="212" height="14" rx="2" fill="#0B0E0D"/>
+    <text x="122" y="110" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="8.8" fill="#10B981">6-DIGIT PAIR · SHA-256 HASHES</text>
   </g>
+
+  <!-- Wire 2 -->
+  <line x1="562" y1="135" x2="654" y2="135" stroke="#2E3833" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cy="135" r="3.5" fill="#EF4444">
+    <animate attributeName="cx" values="650;566" dur="1.6s" begin="0.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="608" y="122" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#6F7D75">ECDSA SIG</text>
+
+  <!-- Node 3: Phone -->
+  <g transform="translate(654,82)">
+    <rect width="174" height="106" rx="8" fill="#121715" stroke="#2E3833" stroke-width="1.4"/>
+    <rect x="14" y="14" width="60" height="14" rx="3" fill="rgba(239,68,68,0.14)"/>
+    <text x="44" y="24" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9" font-weight="700" fill="#EF4444">NODE 02</text>
+    <text x="14" y="48" font-family="ui-monospace, Consolas, monospace" font-size="13.5" font-weight="700" fill="#F2F4F2">ANDROID GUARD</text>
+    <text x="14" y="66" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#8C9A92">Kotlin Compose · Termux</text>
+    <text x="14" y="83" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#10B981">KeyStore Biometric</text>
+  </g>
+
+  <!-- Bottom waveform strip -->
+  <path d="M52 228 H320 L330 218 L340 238 L350 220 L360 236 L370 228 H510 L520 222 L530 234 L540 228 H828" fill="none" stroke="#F59E0B" stroke-opacity="0.38" stroke-width="1.4"/>
+  <text x="440" y="248" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" letter-spacing="1.2" fill="#6F7D75">BIDIRECTIONAL ANTI-THEFT HEARTBEAT · ZERO ACCOUNTS · MIT LICENSE</text>
 </svg>

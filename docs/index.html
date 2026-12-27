@@ -3,166 +3,355 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIDAR — Cross-Device Anti-Theft &amp; Intruder Guard</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230c0b09'/><circle cx='16' cy='16' r='9' stroke='%23d4aa5d' stroke-width='2.2' fill='none'/><path d='M17.5 10L12.5 17H16L14.5 22L19.5 15H16Z' fill='%23d4aa5d'/></svg>">
-<meta name="description" content="Censorship-resilient cross-device security & battery alarm suite. Python + Kotlin Compose Android + Cloudflare Workers (D1 + R2) + self-hosted Node/PostgreSQL relay.">
-<meta property="og:title" content="BIDAR — Cross-Device Anti-Theft &amp; Intruder Guard">
-<meta property="og:description" content="Your laptop screams when your phone is stolen. Your phone screams when someone touches your laptop.">
+<title>BIDAR — Hardware Perimeter &amp; Anti-Theft Console</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0E0D' stroke='%23F59E0B' stroke-width='2'/%3E%3Cpath d='M17.5 8L11.5 17H16L14.5 24L20.5 15H16Z' fill='%23F59E0B'/%3E%3C/svg%3E">
+<meta name="description" content="Censorship-resilient cross-device anti-theft, battery alarm, and Intruder Guard console. Python + Kotlin Compose Android + Cloudflare Workers (D1 + R2) + Node/PostgreSQL relay.">
+<meta property="og:title" content="BIDAR — Hardware Perimeter &amp; Anti-Theft Console">
+<meta property="og:description" content="Your laptop screams when your phone is stolen. Your phone alerts when someone touches your laptop.">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0c0b09;
-    --surface: #14120f;
-    --surface-2: #1c1915;
-    --line: rgba(235, 224, 200, 0.11);
-    --text: #efe9dc;
-    --muted: #a69d8b;
-    --accent: #d4aa5d;
-    --accent-ink: #120f08;
-    --ok: #3fb97a;
-    --ok-bg: rgba(63, 185, 122, 0.12);
-    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace;
-    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  :root,
+  [data-theme="dark"] {
+    --bg: #0b0e0d;
+    --grid: rgba(245, 158, 11, 0.038);
+    --panel: #121715;
+    --raised: #181f1c;
+    --well: #080b0a;
+    --line: rgba(226, 232, 228, 0.10);
+    --line-strong: rgba(245, 158, 11, 0.34);
+    --ink: #f2f4f2;
+    --muted: #96a29a;
+    --dim: #65726a;
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --amber-ink: #110d04;
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+    --crimson: #ef4444;
+    --crimson-soft: rgba(239, 68, 68, 0.14);
+    --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    color-scheme: dark;
   }
   [data-theme="light"] {
-    --bg: #f6f2e9;
-    --surface: #fdfaf3;
-    --surface-2: #ede6d6;
-    --line: rgba(24, 20, 14, 0.12);
-    --text: #1b1711;
-    --muted: #5d5342;
-    --accent: #9a6b16;
-    --accent-ink: #fffaf0;
-    --ok: #177245;
-    --ok-bg: rgba(23, 114, 69, 0.1);
+    --bg: #f2f1eb;
+    --grid: rgba(17, 22, 20, 0.042);
+    --panel: #ffffff;
+    --raised: #e8e6de;
+    --well: #e3e1d7;
+    --line: rgba(17, 22, 20, 0.13);
+    --line-strong: rgba(180, 83, 9, 0.38);
+    --ink: #111614;
+    --muted: #4a5750;
+    --dim: #6c7971;
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.11);
+    --amber-ink: #fffbeb;
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.11);
+    --crimson: #b91c1c;
+    --crimson-soft: rgba(185, 28, 28, 0.10);
+    color-scheme: light;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.62;
-    -webkit-font-smoothing: antialiased;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
-  .num { font-variant-numeric: tabular-nums; }
 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 36px 36px;
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.56;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+  a { color: var(--amber); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 5px; }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Top Telemetry Nav Bar */
   nav {
-    position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
-  nav .wrap {
-    display: flex; align-items: center; justify-content: space-between;
-    height: 60px; gap: 12px;
+  .nav-inner {
+    max-width: 1140px; margin: 0 auto; padding: 0 22px;
+    height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--text); }
-  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); display: inline-block; }
-  .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--text); text-decoration: none; }
-  .theme-btn {
-    border: 1px solid var(--line); background: var(--surface); color: var(--text);
-    padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--ink); white-space: nowrap;
   }
+  .brand:hover { text-decoration: none; }
+  .led {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald); flex-shrink: 0;
+    animation: led-pulse 2.2s ease-in-out infinite;
+  }
+  .led.alarm { background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: led-fast 0.45s steps(2) infinite; }
+  @keyframes led-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes led-fast { 0% { opacity: 1; } 100% { opacity: 0.25; } }
 
-  header { padding: 56px 0 42px; text-align: center; }
-  .hero-banner {
-    display: block; width: 100%; max-width: 880px; margin: 0 auto 28px;
-    border-radius: 14px; border: 1px solid var(--line); background: #0d1117;
+  .nav-links { display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 12px; }
+  .nav-links a { color: var(--muted); white-space: nowrap; }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  .theme-btn {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; text-transform: uppercase;
   }
-  h1 { font-size: clamp(28px, 4.8vw, 46px); letter-spacing: -0.025em; line-height: 1.15; max-width: 780px; margin: 0 auto; }
-  .tagline { color: var(--muted); font-size: clamp(15.5px, 2vw, 18.5px); max-width: 680px; margin: 16px auto 0; }
-  .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
-  .pill {
-    font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  .theme-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* Asymmetric 2-Column Hero Console */
+  .hero {
+    padding: 46px 0 42px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
   }
-  .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
-  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); padding: 4px 10px; border-radius: 4px;
+    background: var(--amber-soft); border: 1px solid var(--line-strong);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+    font-weight: 700; line-height: 1.06; letter-spacing: -0.03em;
+    color: var(--ink); max-width: 520px;
+  }
+  .hero h1 span { color: var(--amber); }
+  .hero-lead {
+    margin-top: 16px; font-size: 15.5px; color: var(--muted); max-width: 500px; line-height: 1.6;
+  }
+  .spec-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; margin-top: 24px; max-width: 500px;
+  }
+  .spec-cell {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 11px 12px;
+  }
+  .spec-val { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .spec-lbl { font-family: var(--mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 11px 22px; border-radius: 10px; font-weight: 650; font-size: 14.5px;
-    transition: transform 0.14s ease, border-color 0.14s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 18px; border-radius: 7px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; border: 1px solid transparent; transition: transform 120ms ease, border-color 140ms ease;
+    font-family: inherit;
   }
   .btn:hover { transform: translateY(-1px); text-decoration: none; }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn-ghost { border: 1px solid var(--line); color: var(--text); background: var(--surface); }
-  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--amber); color: var(--amber-ink); }
+  .btn-ghost { background: var(--panel); color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--amber); }
 
+  /* Interactive Perimeter Simulator Console */
+  .console {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.55);
+  }
+  .console.is-alarm { border-color: var(--crimson); box-shadow: 0 0 0 1px var(--crimson), 0 20px 48px -20px rgba(239, 68, 68, 0.35); }
+  .console-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; background: var(--raised); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .console-status {
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--emerald-soft); color: var(--emerald);
+  }
+  .console-status.alert { background: var(--crimson-soft); color: var(--crimson); }
+  .console-body { padding: 16px; }
+  .sim-nodes {
+    display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr;
+    align-items: center; gap: 4px; margin-bottom: 14px;
+  }
+  .sim-node {
+    background: var(--well); border: 1px solid var(--line);
+    border-radius: 8px; padding: 11px 8px; text-align: center;
+    transition: border-color 180ms ease, background 180ms ease;
+  }
+  .sim-node.ok { border-color: rgba(16, 185, 129, 0.45); }
+  .sim-node.warn { border-color: var(--amber); background: var(--amber-soft); }
+  .sim-node.siren { border-color: var(--crimson); background: var(--crimson-soft); }
+  .sim-node-id { font-family: var(--mono); font-size: 9.5px; color: var(--dim); text-transform: uppercase; }
+  .sim-node-name { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+  .sim-node-state { font-family: var(--mono); font-size: 9.5px; font-weight: 600; margin-top: 4px; color: var(--emerald); }
+  .sim-node.warn .sim-node-state { color: var(--amber); }
+  .sim-node.siren .sim-node-state { color: var(--crimson); }
+
+  .sim-wire { height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .sim-wire::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    transform: translateX(-100%);
+    animation: wire-flow 2s linear infinite;
+  }
+  .sim-wire.alarm::after {
+    background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+    animation-duration: 0.7s;
+  }
+  @keyframes wire-flow { to { transform: translateX(100%); } }
+
+  .wave-box {
+    background: var(--well); border: 1px solid var(--line);
+    border-radius: 7px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .wave-box svg { display: block; width: 100%; height: 42px; }
+  .log-box {
+    background: var(--well); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 12px; font-family: var(--mono); font-size: 11.2px; line-height: 1.65;
+    min-height: 82px; color: var(--muted);
+  }
+  .log-line strong { color: var(--ink); }
+  .log-line.ok { color: var(--emerald); }
+  .log-line.warn { color: var(--amber); }
+  .log-line.err { color: var(--crimson); }
+
+  .sim-switches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+  .sw-btn {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 9px 6px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--raised); color: var(--muted);
+    text-transform: uppercase; transition: border-color 140ms, color 140ms, background 140ms;
+  }
+  .sw-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .sw-btn.on-arm { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+  .sw-btn.on-amber { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .sw-btn.on-red { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+
+  /* Sections */
   section { padding: 48px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 24px; letter-spacing: -0.015em; margin-bottom: 8px; }
-  .sub { color: var(--muted); margin-bottom: 24px; font-size: 15px; max-width: 720px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sec-head h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .sec-idx { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.08em; text-transform: uppercase; }
+  .sub { color: var(--muted); font-size: 14.5px; max-width: 720px; margin-bottom: 24px; }
 
-  .demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .demo-card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-    display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
   }
-  .demo-card img { display: block; width: 100%; height: auto; background: #0d1117; border-bottom: 1px solid var(--line); }
-  .demo-card .meta { padding: 14px 16px; }
-  .demo-card h3 { font-size: 15.5px; margin-bottom: 4px; }
-  .demo-card p { font-size: 13.5px; color: var(--muted); }
-
-  .flow-wrap {
-    margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px; overflow: hidden;
+  .demo-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; background: var(--raised); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.06em; text-transform: uppercase;
   }
-  .flow-wrap img { display: block; width: 100%; height: auto; border-radius: 8px; background: #0d1117; }
+  .demo-card img { display: block; width: 100%; height: auto; background: #080b0a; border-bottom: 1px solid var(--line); }
+  .demo-card .meta { padding: 14px 15px; }
+  .demo-card h3 { font-size: 15px; margin-bottom: 5px; }
+  .demo-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+  .schematic-frame {
+    margin-top: 18px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden;
   }
-  .card h3 { font-size: 15.5px; margin-bottom: 6px; }
-  .card p { font-size: 13.8px; color: var(--muted); }
+  .schematic-frame img { display: block; width: 100%; height: auto; background: #0b0e0d; }
 
+  /* 2x2 Defense-in-Depth Ledger */
+  .ledger-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ledger-card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px;
+  }
+  .ledger-tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--amber); background: var(--amber-soft); border: 1px solid var(--line-strong);
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; letter-spacing: 0.06em;
+  }
+  .ledger-card h3 { font-size: 16px; margin-bottom: 6px; }
+  .ledger-card p { font-size: 13.5px; color: var(--muted); line-height: 1.58; }
+
+  /* Quickstart Console */
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .tab {
-    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
-    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
   }
-  .tab[aria-selected="true"] { background: var(--surface-2); color: var(--text); border-color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+  .code-shell {
+    position: relative; background: #0a0d0c; border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden;
+  }
+  .code-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: #121715; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-family: var(--mono); font-size: 11px; color: #8b9a92;
+  }
+  .copy-btn {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 3px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.16); background: transparent; color: #e5ebe7;
+  }
+  .copy-btn:hover { border-color: #f59e0b; color: #f59e0b; }
   pre {
-    background: #100e0b; color: #ece5d5; border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    color: #e6ebe8; padding: 16px 18px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12.8px; line-height: 1.65;
   }
   .tab-panel[hidden] { display: none; }
 
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
-  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-2); }
+  /* Docs Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; min-width: 520px; }
+  th, td { text-align: left; padding: 12px 15px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); background: var(--raised); }
   tr:last-child td { border-bottom: 0; }
-  .table-wrap { overflow-x: auto; border-radius: 12px; }
+  td a { font-family: var(--mono); font-weight: 600; font-size: 12.5px; }
 
   footer {
-    border-top: 1px solid var(--line); padding: 28px 0 44px;
-    color: var(--muted); font-size: 13.5px; text-align: center;
+    border-top: 1px solid var(--line); padding: 26px 0 42px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-family: var(--mono); font-size: 12px; color: var(--dim);
   }
-  footer a { color: var(--text); }
+  footer a { color: var(--muted); }
 
+  @media (max-width: 940px) {
+    .hero { grid-template-columns: 1fr; padding: 34px 0 32px; gap: 24px; }
+    .demos { grid-template-columns: 1fr; }
+    .ledger-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 680px) {
     .nav-links a.hide-sm { display: none; }
-    header { padding: 36px 0 28px; }
+    .sim-switches { grid-template-columns: 1fr; }
+    .spec-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .spec-val { font-size: 15px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .btn, body { transition: none; }
+    .led, .sim-wire::after { animation: none; }
   }
 </style>
 </head>
 <body>
 <nav>
-  <div class="wrap">
-    <a class="brand" href="#top"><span class="brand-dot"></span>BIDAR</a>
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="led" id="navLed" aria-hidden="true"></span><span>BIDAR // PERIMETER RELAY</span></a>
     <div class="nav-links">
-      <a class="hide-sm" href="#demos">Demos</a>
+      <a class="hide-sm" href="#simulator">Simulator</a>
+      <a class="hide-sm" href="#workflows">Workflows</a>
       <a class="hide-sm" href="#security">Security</a>
       <a class="hide-sm" href="#quickstart">Quickstart</a>
       <a href="https://github.com/Saman-ghorayshi/bidar" rel="noopener">GitHub</a>
@@ -171,120 +360,196 @@
   </div>
 </nav>
 
-<main id="top">
-  <header class="wrap">
-    <img class="hero-banner" src="./assets/hero.svg" alt="BIDAR cross-device security architecture banner">
-    <h1>Your laptop screams when your phone is stolen. Your phone alerts when someone touches your laptop.</h1>
-    <p class="tagline">
-      Cross-platform anti-theft, battery alarm, and Intruder Guard suite built for hostile networks.
-      Paired via 6-digit codes, protected with SHA-256 hashed tokens and AndroidKeyStore ECDSA P-256 hardware disarm keys.
-    </p>
-    <div class="pill-row">
-      <span class="pill ok">11/11 CI Jobs · APK Build · Gitleaks</span>
-      <span class="pill num">208 Pytest + 10 Worker Tests</span>
-      <span class="pill">Windows · macOS · Linux · Android · Termux</span>
-      <span class="pill">MIT License</span>
+<main id="top" class="wrap">
+  <header class="hero" id="simulator">
+    <div>
+      <div class="kicker">Zero-Account Cross-Device Guard</div>
+      <h1>Your laptop screams when your <span>phone is stolen</span>.</h1>
+      <p class="hero-lead">Cross-platform anti-theft, battery alarm, and Intruder Guard built for hostile networks. Paired with rotating 6-digit codes, backed by SHA-256 token hashes and AndroidKeyStore ECDSA P-256 disarm keys.</p>
+      <div class="spec-strip">
+        <div class="spec-cell"><div class="spec-val">208</div><div class="spec-lbl">Pytest Cases</div></div>
+        <div class="spec-cell"><div class="spec-val">10</div><div class="spec-lbl">Worker Tests</div></div>
+        <div class="spec-cell"><div class="spec-val">P-256</div><div class="spec-lbl">ECDSA Disarm</div></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Saman-ghorayshi/bidar" rel="noopener">View Repository</a>
+        <a class="btn btn-ghost" href="https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml" rel="noopener">Download Android APK</a>
+        <a class="btn btn-ghost" href="#quickstart">Quickstart</a>
+      </div>
     </div>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/Saman-ghorayshi/bidar" rel="noopener">View Repository</a>
-      <a class="btn btn-ghost" href="https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml" rel="noopener">Download Android APK</a>
-      <a class="btn btn-ghost" href="https://saman-ghorayshi.github.io/" rel="noopener">Author Portfolio</a>
+
+    <div class="console" id="simConsole" role="region" aria-label="Interactive dual-device perimeter simulator">
+      <div class="console-bar">
+        <span>LIVE RELAY CONSOLE</span>
+        <span class="console-status" id="simBadge">ARMED · STANDBY</span>
+      </div>
+      <div class="console-body">
+        <div class="sim-nodes">
+          <div class="sim-node ok" id="nodeLaptop">
+            <div class="sim-node-id">NODE 01</div>
+            <div class="sim-node-name">LAPTOP</div>
+            <div class="sim-node-state" id="stLaptop">GUARD ON</div>
+          </div>
+          <div class="sim-wire" id="wire1"></div>
+          <div class="sim-node ok" id="nodeRelay">
+            <div class="sim-node-id">RELAY</div>
+            <div class="sim-node-name">CF D1+R2</div>
+            <div class="sim-node-state" id="stRelay">HEARTBEAT</div>
+          </div>
+          <div class="sim-wire" id="wire2"></div>
+          <div class="sim-node ok" id="nodePhone">
+            <div class="sim-node-id">NODE 02</div>
+            <div class="sim-node-name">ANDROID</div>
+            <div class="sim-node-state" id="stPhone">KEYSTORE</div>
+          </div>
+        </div>
+
+        <div class="wave-box">
+          <svg viewBox="0 0 360 42" aria-hidden="true">
+            <path id="wavePath" d="M0 21 H120 L132 16 L144 26 L156 19 L168 23 L180 21 H360" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="log-box" id="simLog">
+          <div class="log-line ok">[ARMED] 6-digit pair verified &middot; SHA-256 token active</div>
+          <div class="log-line">Relay latency nominal &middot; <strong>D1 global limit 5/min</strong></div>
+          <div class="log-line">Select a test switch below to simulate an event.</div>
+        </div>
+
+        <div class="sim-switches">
+          <button type="button" class="sw-btn on-arm" data-sim="arm">Arm / Standby</button>
+          <button type="button" class="sw-btn" data-sim="unplug">Phone Unplug</button>
+          <button type="button" class="sw-btn" data-sim="intruder">Laptop Intruder</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section id="demos" class="wrap">
-    <h2>Live Workflows &amp; Architecture</h2>
-    <p class="sub">Zero-account 6-digit pairing links your laptop, native Android app, and optional Telegram alert channel over either a free-tier Cloudflare Worker (D1 + R2) or a self-hosted Node.js + PostgreSQL relay.</p>
+  <section id="workflows">
+    <div class="sec-head">
+      <h2>Live Workflows &amp; Hardware Schematic</h2>
+      <span class="sec-idx">01 // Field Captures</span>
+    </div>
+    <p class="sub">Zero-account 6-digit pairing links your laptop agent, native Kotlin Compose Android app, and optional Telegram push channel over Cloudflare Workers (D1 + R2) or self-hosted Node.js + PostgreSQL.</p>
     <div class="demos">
       <article class="demo-card">
+        <div class="demo-top"><span>CAP-01</span><span>Thief Catcher</span></div>
         <img src="./assets/demo_thief.gif" alt="Thief Catcher demo showing charger unplug alarm">
         <div class="meta">
-          <h3>Thief Catcher (Phone)</h3>
-          <p>Unplug the charger while armed and both your phone and laptop sound alarms immediately.</p>
+          <h3>Charger Unplug Siren (Phone)</h3>
+          <p>Unplug the phone while armed and both your handset and paired laptop trigger local alarms immediately.</p>
         </div>
       </article>
       <article class="demo-card">
+        <div class="demo-top"><span>CAP-02</span><span>Intruder Guard</span></div>
         <img src="./assets/demo_intruder.gif" alt="Intruder Guard demo capturing failed logon snapshot">
         <div class="meta">
-          <h3>Intruder Guard (Laptop)</h3>
-          <p>Failed Windows logon triggers DPAPI-encrypted face check, workstation lock, siren, and R2 snapshot.</p>
+          <h3>Failed Logon Capture (Laptop)</h3>
+          <p>Failed Windows logon runs DPAPI-encrypted face check, workstation lock, siren, and R2 encrypted snapshot upload.</p>
         </div>
       </article>
       <article class="demo-card">
+        <div class="demo-top"><span>CAP-03</span><span>Pairing Flow</span></div>
         <img src="./assets/demo_pair.gif" alt="6-digit pairing code setup across devices">
         <div class="meta">
-          <h3>30-Second Pairing</h3>
-          <p>Single-use rotating 6-digit codes exchange SHA-256 hashed credentials only. No email or cloud account required.</p>
+          <h3>30-Second Code Pairing</h3>
+          <p>Single-use rotating 6-digit codes exchange SHA-256 hashed tokens only. Zero email or cloud account needed.</p>
         </div>
       </article>
     </div>
-    <div class="flow-wrap">
-      <img src="./assets/flow.svg" alt="BIDAR device to Cloudflare Worker D1 and R2 architecture diagram">
+    <div class="schematic-frame">
+      <img src="./assets/hero.svg" alt="BIDAR hardware perimeter telemetry schematic">
+    </div>
+    <div class="schematic-frame" style="padding:12px;background:var(--panel)">
+      <img src="./assets/flow.svg" alt="BIDAR device to Cloudflare Worker D1 and R2 architecture flow" style="border-radius:6px">
     </div>
   </section>
 
-  <section id="security" class="wrap">
-    <h2>Defense-in-Depth Security Model</h2>
-    <p class="sub">Hardened against brute-force disarm attempts, credential theft, isolate-local rate-limit bypass, and censored networks.</p>
-    <div class="grid">
-      <div class="card">
+  <section id="security">
+    <div class="sec-head">
+      <h2>Defense-in-Depth Security Matrix</h2>
+      <span class="sec-idx">02 // Threat Controls</span>
+    </div>
+    <p class="sub">Hardened against brute-force disarm attempts, credential leaks, multi-isolate rate-limit bypass, and filtered network environments.</p>
+    <div class="ledger-grid">
+      <div class="ledger-card">
+        <span class="ledger-tag">SHA-256 + SPKI</span>
         <h3>Hashed Tokens &amp; Hardware Disarm</h3>
-        <p>Only SHA-256 token hashes and SPKI public keys are stored. Native Android signs disarm commands with AndroidKeyStore ECDSA P-256 behind biometric confirmation.</p>
+        <p>Only SHA-256 token hashes and SPKI public keys hit storage. Native Android signs disarm commands with AndroidKeyStore ECDSA P-256 behind biometric confirmation.</p>
       </div>
-      <div class="card">
+      <div class="ledger-card">
+        <span class="ledger-tag">D1 GLOBAL 5/MIN</span>
         <h3>Global Brute-Force Shield</h3>
-        <p>Layered per-IP, per-user, and D1-backed global rate counters enforce 5 guesses/min even when Cloudflare Workers spin up multiple isolates.</p>
+        <p>Layered per-IP, per-user, and D1-backed global rate counters enforce 5 guesses/min even when Cloudflare Workers spin up concurrent edge isolates.</p>
       </div>
-      <div class="card">
+      <div class="ledger-card">
+        <span class="ledger-tag">7-PORT PROBE</span>
         <h3>Censorship &amp; Proxy Resilience</h3>
-        <p>Auto-probes local proxies (v2rayN, Clash, Hiddify on ports 12334/10808/10809/7890/2080/1080/1081) with handshake checks, plus <code>direct</code> mode and custom domains.</p>
+        <p>Auto-probes local proxies (v2rayN, Clash, Hiddify on 12334 / 10808 / 10809 / 7890 / 2080 / 1080 / 1081) with handshake checks, plus <code>direct</code> mode and custom domains.</p>
       </div>
-      <div class="card">
+      <div class="ledger-card">
+        <span class="ledger-tag">CF WORKER + NODE/PG</span>
         <h3>Dual Relay Backends</h3>
-        <p>Identical HTTP API across Cloudflare Workers (D1 + R2 free tier) and self-hosted <code>relay-node/</code> (Node.js + PostgreSQL + Docker Compose).</p>
+        <p>Identical HTTP contract across Cloudflare Workers (D1 + R2 free tier) and self-hosted <code>relay-node/</code> (Node.js + PostgreSQL + Docker Compose).</p>
       </div>
     </div>
   </section>
 
-  <section id="quickstart" class="wrap">
-    <h2>Quickstart</h2>
-    <p class="sub">Choose your surface to get running in under 2 minutes.</p>
+  <section id="quickstart">
+    <div class="sec-head">
+      <h2>Quickstart</h2>
+      <span class="sec-idx">03 // Provisioning</span>
+    </div>
+    <p class="sub">Choose your surface to arm and verify BIDAR in under two minutes.</p>
     <div class="tabs" role="tablist" aria-label="Quickstart platform">
       <button type="button" class="tab" role="tab" aria-selected="true" data-tab="laptop">Laptop (Win / Mac / Linux)</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="android">Android (APK / Termux)</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="verify">Test Suite</button>
     </div>
+
     <div class="tab-panel" data-panel="laptop">
-<pre>pip install -e ".[gui,audio]"
+      <div class="code-shell">
+        <div class="code-bar"><span>shell // laptop-agent</span><button type="button" class="copy-btn" data-copy="cmdLaptop">Copy</button></div>
+<pre id="cmdLaptop">pip install -e ".[gui,audio]"
 bidar init          # sound, relay backend, disarm pass
 bidar guard-enroll  # local DPAPI-encrypted face enrollment
 bidar guard         # arm Windows Intruder Guard (admin terminal)
 bidar-gui           # launch desktop GUI + QR pairing + diagnostics</pre>
+      </div>
     </div>
+
     <div class="tab-panel" data-panel="android" hidden>
-<pre># Native Compose APK: install latest artifact from android-build.yml
+      <div class="code-shell">
+        <div class="code-bar"><span>shell // android-termux</span><button type="button" class="copy-btn" data-copy="cmdAndroid">Copy</button></div>
+<pre id="cmdAndroid"># Native Compose APK: install latest artifact from android-build.yml
 # Or run via Termux:
 pkg update &amp;&amp; pkg upgrade -y &amp;&amp; pkg install python termux-api mpv git -y
 git clone https://github.com/Saman-ghorayshi/bidar.git
 cd bidar &amp;&amp; pip install -e .
 termux-wake-lock &amp;&amp; bidar arm</pre>
+      </div>
     </div>
+
     <div class="tab-panel" data-panel="verify" hidden>
-<pre>pip install -e ".[dev]"
+      <div class="code-shell">
+        <div class="code-bar"><span>shell // verify</span><button type="button" class="copy-btn" data-copy="cmdVerify">Copy</button></div>
+<pre id="cmdVerify">pip install -e ".[dev]"
 pytest -q                            # 208 offline unit tests
 node --test worker/worker.test.mjs   # 10 Cloudflare Worker tests
 bidar doctor                         # live per-tier proxy &amp; relay check</pre>
+      </div>
     </div>
   </section>
 
-  <section id="docs" class="wrap">
-    <h2>Technical Documentation</h2>
-    <p class="sub">All deep-dive specs live directly in the repository under <code>docs/</code>.</p>
+  <section id="docs">
+    <div class="sec-head">
+      <h2>Technical Documentation</h2>
+      <span class="sec-idx">04 // Specs</span>
+    </div>
+    <p class="sub">Complete architecture and security specs live under <code>docs/</code> inside the repository.</p>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>Document</th><th>Scope</th></tr>
-        </thead>
+        <thead><tr><th>Document</th><th>Scope</th></tr></thead>
         <tbody>
           <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/SECURITY_MODEL.md">SECURITY_MODEL.md</a></td><td>Threat model, Thief Catcher, Intruder Guard, disarm cryptography</td></tr>
           <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/WORKER_API.md">WORKER_API.md</a></td><td>Cloudflare Worker &amp; self-hosted relay HTTP API contract</td></tr>
@@ -298,12 +563,9 @@ bidar doctor                         # live per-tier proxy &amp; relay check</pr
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    Built by <a href="https://github.com/Saman-ghorayshi">Saman Ghorayshi</a> ·
-    <a href="https://saman-ghorayshi.github.io/">Portfolio</a> ·
-    <a href="https://github.com/Saman-ghorayshi/bidar/blob/master/LICENSE">MIT License</a>
-  </div>
+<footer class="wrap">
+  <div>BIDAR // Built by <a href="https://github.com/Saman-ghorayshi">Saman Ghorayshi</a> &middot; <a href="https://saman-ghorayshi.github.io/">Portfolio</a></div>
+  <div>MIT License &middot; 11/11 CI Jobs Passing</div>
 </footer>
 
 <script>
@@ -319,6 +581,8 @@ bidar doctor                         # live per-tier proxy &amp; relay check</pr
     localStorage.setItem("bidar-theme", next);
     syncBtn();
   });
+
+  // Tabs
   const tabs = document.querySelectorAll(".tab");
   const panels = document.querySelectorAll(".tab-panel");
   tabs.forEach((t) => {
@@ -326,6 +590,98 @@ bidar doctor                         # live per-tier proxy &amp; relay check</pr
       const target = t.getAttribute("data-tab");
       tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
       panels.forEach((p) => { p.hidden = p.getAttribute("data-panel") !== target; });
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll(".copy-btn").forEach((cb) => {
+    cb.addEventListener("click", () => {
+      const el = document.getElementById(cb.getAttribute("data-copy"));
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        const old = cb.textContent;
+        cb.textContent = "Copied";
+        setTimeout(() => { cb.textContent = old; }, 1200);
+      });
+    });
+  });
+
+  // Interactive Dual-Device Perimeter Simulator
+  const STATES = {
+    arm: {
+      alarm: false,
+      badge: "ARMED · STANDBY",
+      laptop: ["ok", "GUARD ON"],
+      relay: ["ok", "HEARTBEAT"],
+      phone: ["ok", "KEYSTORE"],
+      wave: "M0 21 H120 L132 16 L144 26 L156 19 L168 23 L180 21 H360",
+      waveColor: "#10b981",
+      lines: [
+        ["ok", "[ARMED] 6-digit pair verified · SHA-256 token active"],
+        ["", "Relay latency nominal · <strong>D1 global limit 5/min</strong>"],
+        ["", "Awaiting perimeter trigger from Node 01 or Node 02."]
+      ]
+    },
+    unplug: {
+      alarm: true,
+      badge: "ALARM · THIEF CATCHER",
+      laptop: ["siren", "SIREN 100%"],
+      relay: ["warn", "PUSH SENT"],
+      phone: ["siren", "UNPLUGGED"],
+      wave: "M0 21 L18 5 L36 37 L54 4 L72 38 L90 5 L108 37 L126 6 L144 36 L162 4 L180 38 L198 5 L216 37 L234 4 L252 38 L270 5 L288 37 L306 6 L324 36 L342 8 L360 21",
+      waveColor: "#ef4444",
+      lines: [
+        ["err", "[TRIGGER] Node 02 charger unplugged while armed"],
+        ["warn", "[RELAY] Emergency alarm broadcast to Node 01 + Telegram"],
+        ["", "Disarm requires <strong>ECDSA P-256</strong> KeyStore signature."]
+      ]
+    },
+    intruder: {
+      alarm: true,
+      badge: "ALARM · INTRUDER GUARD",
+      laptop: ["siren", "LOCK + CAM"],
+      relay: ["warn", "R2 UPLOAD"],
+      phone: ["siren", "ALERT RING"],
+      wave: "M0 21 L24 8 L48 34 L72 4 L96 38 L120 12 L144 30 L168 4 L192 38 L216 10 L240 32 L264 5 L288 37 L312 12 L336 30 L360 21",
+      waveColor: "#f59e0b",
+      lines: [
+        ["err", "[EVENT 4625] Failed Windows logon detected on Node 01"],
+        ["warn", "[DPAPI] Face mismatch -> workstation locked + R2 snapshot"],
+        ["", "Instant push delivered to <strong>Node 02 Android Guard</strong>."]
+      ]
+    }
+  };
+
+  const simConsole = document.getElementById("simConsole");
+  const navLed = document.getElementById("navLed");
+  const simBadge = document.getElementById("simBadge");
+  const wavePath = document.getElementById("wavePath");
+  const simLog = document.getElementById("simLog");
+  const swBtns = document.querySelectorAll(".sw-btn");
+
+  swBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      const key = b.getAttribute("data-sim");
+      const s = STATES[key];
+      if (!s) return;
+      swBtns.forEach((x) => { x.classList.remove("on-arm", "on-amber", "on-red"); });
+      b.classList.add(key === "arm" ? "on-arm" : key === "unplug" ? "on-red" : "on-amber");
+
+      simConsole.classList.toggle("is-alarm", s.alarm);
+      navLed.classList.toggle("alarm", s.alarm);
+      simBadge.textContent = s.badge;
+      simBadge.classList.toggle("alert", s.alarm);
+      document.getElementById("wire1").classList.toggle("alarm", s.alarm);
+      document.getElementById("wire2").classList.toggle("alarm", s.alarm);
+
+      [["nodeLaptop","stLaptop",s.laptop],["nodeRelay","stRelay",s.relay],["nodePhone","stPhone",s.phone]].forEach(([nid, sid, val]) => {
+        const node = document.getElementById(nid);
+        node.className = "sim-node " + val[0];
+        document.getElementById(sid).textContent = val[1];
+      });
+      wavePath.setAttribute("d", s.wave);
+      wavePath.setAttribute("stroke", s.waveColor);
+      simLog.innerHTML = s.lines.map(([cls, html]) => `<div class="log-line ${cls}">${html}</div>`).join("");
     });
   });
 </script>
