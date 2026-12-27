@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIDAR — Cross-Device Anti-Theft &amp; Intruder Guard</title>
+<meta name="description" content="Censorship-resilient cross-device security & battery alarm suite. Python + Kotlin Compose Android + Cloudflare Workers (D1 + R2) + self-hosted Node/PostgreSQL relay.">
+<meta property="og:title" content="BIDAR — Cross-Device Anti-Theft &amp; Intruder Guard">
+<meta property="og:description" content="Your laptop screams when your phone is stolen. Your phone screams when someone touches your laptop.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #0c0b09;
+    --surface: #14120f;
+    --surface-2: #1c1915;
+    --line: rgba(235, 224, 200, 0.11);
+    --text: #efe9dc;
+    --muted: #a69d8b;
+    --accent: #d4aa5d;
+    --accent-ink: #120f08;
+    --ok: #3fb97a;
+    --ok-bg: rgba(63, 185, 122, 0.12);
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f6f2e9;
+    --surface: #fdfaf3;
+    --surface-2: #ede6d6;
+    --line: rgba(24, 20, 14, 0.12);
+    --text: #1b1711;
+    --muted: #5d5342;
+    --accent: #9a6b16;
+    --accent-ink: #fffaf0;
+    --ok: #177245;
+    --ok-bg: rgba(23, 114, 69, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--text); }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .theme-btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  }
+
+  header { padding: 56px 0 42px; text-align: center; }
+  .hero-banner {
+    display: block; width: 100%; max-width: 880px; margin: 0 auto 28px;
+    border-radius: 14px; border: 1px solid var(--line); background: #0d1117;
+  }
+  h1 { font-size: clamp(28px, 4.8vw, 46px); letter-spacing: -0.025em; line-height: 1.15; max-width: 780px; margin: 0 auto; }
+  .tagline { color: var(--muted); font-size: clamp(15.5px, 2vw, 18.5px); max-width: 680px; margin: 16px auto 0; }
+  .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+  .pill {
+    font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 11px 22px; border-radius: 10px; font-weight: 650; font-size: 14.5px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .btn:hover { transform: translateY(-1px); text-decoration: none; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; letter-spacing: -0.015em; margin-bottom: 8px; }
+  .sub { color: var(--muted); margin-bottom: 24px; font-size: 15px; max-width: 720px; }
+
+  .demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .demo-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .demo-card img { display: block; width: 100%; height: auto; background: #0d1117; border-bottom: 1px solid var(--line); }
+  .demo-card .meta { padding: 14px 16px; }
+  .demo-card h3 { font-size: 15.5px; margin-bottom: 4px; }
+  .demo-card p { font-size: 13.5px; color: var(--muted); }
+
+  .flow-wrap {
+    margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; overflow: hidden;
+  }
+  .flow-wrap img { display: block; width: 100%; height: auto; border-radius: 8px; background: #0d1117; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+  }
+  .card h3 { font-size: 15.5px; margin-bottom: 6px; }
+  .card p { font-size: 13.8px; color: var(--muted); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+  }
+  .tab[aria-selected="true"] { background: var(--surface-2); color: var(--text); border-color: var(--accent); }
+  pre {
+    background: #100e0b; color: #ece5d5; border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  }
+  .tab-panel[hidden] { display: none; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-2); }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; border-radius: 12px; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 28px 0 44px;
+    color: var(--muted); font-size: 13.5px; text-align: center;
+  }
+  footer a { color: var(--text); }
+
+  @media (max-width: 680px) {
+    .nav-links a.hide-sm { display: none; }
+    header { padding: 36px 0 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, body { transition: none; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="brand-dot"></span>BIDAR</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#demos">Demos</a>
+      <a class="hide-sm" href="#security">Security</a>
+      <a class="hide-sm" href="#quickstart">Quickstart</a>
+      <a href="https://github.com/Saman-ghorayshi/bidar" rel="noopener">GitHub</a>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme">Light</button>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="wrap">
+    <img class="hero-banner" src="./assets/hero.svg" alt="BIDAR cross-device security architecture banner">
+    <h1>Your laptop screams when your phone is stolen. Your phone alerts when someone touches your laptop.</h1>
+    <p class="tagline">
+      Cross-platform anti-theft, battery alarm, and Intruder Guard suite built for hostile networks.
+      Paired via 6-digit codes, protected with SHA-256 hashed tokens and AndroidKeyStore ECDSA P-256 hardware disarm keys.
+    </p>
+    <div class="pill-row">
+      <span class="pill ok">11/11 CI Jobs · APK Build · Gitleaks</span>
+      <span class="pill num">208 Pytest + 10 Worker Tests</span>
+      <span class="pill">Windows · macOS · Linux · Android · Termux</span>
+      <span class="pill">MIT License</span>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/Saman-ghorayshi/bidar" rel="noopener">View Repository</a>
+      <a class="btn btn-ghost" href="https://github.com/Saman-ghorayshi/bidar/actions/workflows/android-build.yml" rel="noopener">Download Android APK</a>
+      <a class="btn btn-ghost" href="https://saman-ghorayshi.github.io/" rel="noopener">Author Portfolio</a>
+    </div>
+  </header>
+
+  <section id="demos" class="wrap">
+    <h2>Live Workflows &amp; Architecture</h2>
+    <p class="sub">Zero-account 6-digit pairing links your laptop, native Android app, and optional Telegram alert channel over either a free-tier Cloudflare Worker (D1 + R2) or a self-hosted Node.js + PostgreSQL relay.</p>
+    <div class="demos">
+      <article class="demo-card">
+        <img src="./assets/demo_thief.gif" alt="Thief Catcher demo showing charger unplug alarm">
+        <div class="meta">
+          <h3>Thief Catcher (Phone)</h3>
+          <p>Unplug the charger while armed and both your phone and laptop sound alarms immediately.</p>
+        </div>
+      </article>
+      <article class="demo-card">
+        <img src="./assets/demo_intruder.gif" alt="Intruder Guard demo capturing failed logon snapshot">
+        <div class="meta">
+          <h3>Intruder Guard (Laptop)</h3>
+          <p>Failed Windows logon triggers DPAPI-encrypted face check, workstation lock, siren, and R2 snapshot.</p>
+        </div>
+      </article>
+      <article class="demo-card">
+        <img src="./assets/demo_pair.gif" alt="6-digit pairing code setup across devices">
+        <div class="meta">
+          <h3>30-Second Pairing</h3>
+          <p>Single-use rotating 6-digit codes exchange SHA-256 hashed credentials only. No email or cloud account required.</p>
+        </div>
+      </article>
+    </div>
+    <div class="flow-wrap">
+      <img src="./assets/flow.svg" alt="BIDAR device to Cloudflare Worker D1 and R2 architecture diagram">
+    </div>
+  </section>
+
+  <section id="security" class="wrap">
+    <h2>Defense-in-Depth Security Model</h2>
+    <p class="sub">Hardened against brute-force disarm attempts, credential theft, isolate-local rate-limit bypass, and censored networks.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Hashed Tokens &amp; Hardware Disarm</h3>
+        <p>Only SHA-256 token hashes and SPKI public keys are stored. Native Android signs disarm commands with AndroidKeyStore ECDSA P-256 behind biometric confirmation.</p>
+      </div>
+      <div class="card">
+        <h3>Global Brute-Force Shield</h3>
+        <p>Layered per-IP, per-user, and D1-backed global rate counters enforce 5 guesses/min even when Cloudflare Workers spin up multiple isolates.</p>
+      </div>
+      <div class="card">
+        <h3>Censorship &amp; Proxy Resilience</h3>
+        <p>Auto-probes local proxies (v2rayN, Clash, Hiddify on ports 12334/10808/10809/7890/2080/1080/1081) with handshake checks, plus <code>direct</code> mode and custom domains.</p>
+      </div>
+      <div class="card">
+        <h3>Dual Relay Backends</h3>
+        <p>Identical HTTP API across Cloudflare Workers (D1 + R2 free tier) and self-hosted <code>relay-node/</code> (Node.js + PostgreSQL + Docker Compose).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart" class="wrap">
+    <h2>Quickstart</h2>
+    <p class="sub">Choose your surface to get running in under 2 minutes.</p>
+    <div class="tabs" role="tablist" aria-label="Quickstart platform">
+      <button type="button" class="tab" role="tab" aria-selected="true" data-tab="laptop">Laptop (Win / Mac / Linux)</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="android">Android (APK / Termux)</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="verify">Test Suite</button>
+    </div>
+    <div class="tab-panel" data-panel="laptop">
+<pre>pip install -e ".[gui,audio]"
+bidar init          # sound, relay backend, disarm pass
+bidar guard-enroll  # local DPAPI-encrypted face enrollment
+bidar guard         # arm Windows Intruder Guard (admin terminal)
+bidar-gui           # launch desktop GUI + QR pairing + diagnostics</pre>
+    </div>
+    <div class="tab-panel" data-panel="android" hidden>
+<pre># Native Compose APK: install latest artifact from android-build.yml
+# Or run via Termux:
+pkg update &amp;&amp; pkg upgrade -y &amp;&amp; pkg install python termux-api mpv git -y
+git clone https://github.com/Saman-ghorayshi/bidar.git
+cd bidar &amp;&amp; pip install -e .
+termux-wake-lock &amp;&amp; bidar arm</pre>
+    </div>
+    <div class="tab-panel" data-panel="verify" hidden>
+<pre>pip install -e ".[dev]"
+pytest -q                            # 208 offline unit tests
+node --test worker/worker.test.mjs   # 10 Cloudflare Worker tests
+bidar doctor                         # live per-tier proxy &amp; relay check</pre>
+    </div>
+  </section>
+
+  <section id="docs" class="wrap">
+    <h2>Technical Documentation</h2>
+    <p class="sub">All deep-dive specs live directly in the repository under <code>docs/</code>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Document</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/SECURITY_MODEL.md">SECURITY_MODEL.md</a></td><td>Threat model, Thief Catcher, Intruder Guard, disarm cryptography</td></tr>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/WORKER_API.md">WORKER_API.md</a></td><td>Cloudflare Worker &amp; self-hosted relay HTTP API contract</td></tr>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/PROXY_AND_CENSORSHIP.md">PROXY_AND_CENSORSHIP.md</a></td><td>Proxy auto-detection, TLS/handshake checks, direct failover</td></tr>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/CLI_AND_SCENARIOS.md">CLI_AND_SCENARIOS.md</a></td><td>Complete CLI reference, connection tiers, failure scenarios</td></tr>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/android/BUILDING.md">android/BUILDING.md</a></td><td>Kotlin + Jetpack Compose APK build and KeyStore signing</td></tr>
+          <tr><td><a href="https://github.com/Saman-ghorayshi/bidar/blob/master/docs/REBRAND_AND_ARCHITECTURE.md">REBRAND_AND_ARCHITECTURE.md</a></td><td>Shared <code>bidar_core</code> SDK extraction and roadmap</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Built by <a href="https://github.com/Saman-ghorayshi">Saman Ghorayshi</a> ·
+    <a href="https://saman-ghorayshi.github.io/">Portfolio</a> ·
+    <a href="https://github.com/Saman-ghorayshi/bidar/blob/master/LICENSE">MIT License</a>
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById("themeBtn");
+  const root = document.documentElement;
+  const saved = localStorage.getItem("bidar-theme");
+  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  function syncBtn() { btn.textContent = root.getAttribute("data-theme") === "light" ? "Dark" : "Light"; }
+  syncBtn();
+  btn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("bidar-theme", next);
+    syncBtn();
+  });
+  const tabs = document.querySelectorAll(".tab");
+  const panels = document.querySelectorAll(".tab-panel");
+  tabs.forEach((t) => {
+    t.addEventListener("click", () => {
+      const target = t.getAttribute("data-tab");
+      tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+      panels.forEach((p) => { p.hidden = p.getAttribute("data-panel") !== target; });
+    });
+  });
+</script>
+</body>
+</html>
