@@ -416,10 +416,12 @@
           <div class="log-line">Select a test switch below to simulate an event.</div>
         </div>
 
-        <div class="sim-switches">
+        <div class="sim-switches" style="grid-template-columns:repeat(auto-fit,minmax(108px,1fr))">
           <button type="button" class="sw-btn on-arm" data-sim="arm">Arm / Standby</button>
           <button type="button" class="sw-btn" data-sim="unplug">Phone Unplug</button>
           <button type="button" class="sw-btn" data-sim="intruder">Laptop Intruder</button>
+          <button type="button" class="sw-btn" data-sim="disarm">Disarm (PIN)</button>
+          <button type="button" class="sw-btn" data-sim="lockout">3x Wrong PIN</button>
         </div>
       </div>
     </div>
@@ -649,6 +651,34 @@ bidar doctor                         # live per-tier proxy &amp; relay check</pr
         ["warn", "[DPAPI] Face mismatch -> workstation locked + R2 snapshot"],
         ["", "Instant push delivered to <strong>Node 02 Android Guard</strong>."]
       ]
+    },
+    disarm: {
+      alarm: false,
+      badge: "DISARMED · VERIFIED",
+      laptop: ["ok", "STANDBY"],
+      relay: ["ok", "TOKEN OK"],
+      phone: ["ok", "DISARMED"],
+      wave: "M0 21 H360",
+      waveColor: "#10b981",
+      lines: [
+        ["ok", "[DISARM] Valid disarm PIN / ECDSA P-256 signature accepted"],
+        ["ok", "[RELAY] Alarm cleared across Node 01 + Node 02"],
+        ["", "Sensors paused until next <strong>Arm / Standby</strong> command."]
+      ]
+    },
+    lockout: {
+      alarm: true,
+      badge: "LOCKED OUT · 429 (5/MIN)",
+      laptop: ["siren", "LOCKED"],
+      relay: ["warn", "RATE LIMIT"],
+      phone: ["siren", "COOLDOWN"],
+      wave: "M0 21 H90 L100 12 L110 30 L120 21 H240 L250 12 L260 30 L270 21 H360",
+      waveColor: "#ef4444",
+      lines: [
+        ["err", "[403] Invalid disarm PIN (attempt 3 of 3)"],
+        ["err", "[429] D1 brute-force limiter engaged — <strong>5/min global cap</strong>"],
+        ["warn", "Alarm stays active; retry blocked until cooldown expires."]
+      ]
     }
   };
 
@@ -665,7 +695,7 @@ bidar doctor                         # live per-tier proxy &amp; relay check</pr
       const s = STATES[key];
       if (!s) return;
       swBtns.forEach((x) => { x.classList.remove("on-arm", "on-amber", "on-red"); });
-      b.classList.add(key === "arm" ? "on-arm" : key === "unplug" ? "on-red" : "on-amber");
+      b.classList.add((key === "arm" || key === "disarm") ? "on-arm" : (key === "unplug" || key === "lockout") ? "on-red" : "on-amber");
 
       simConsole.classList.toggle("is-alarm", s.alarm);
       navLed.classList.toggle("alarm", s.alarm);

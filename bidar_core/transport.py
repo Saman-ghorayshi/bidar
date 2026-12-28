@@ -270,7 +270,8 @@ class RelayTransport:
                     try:
                         import socks  # noqa: F401
                     except ImportError:
-                        last_error = "socks_unavailable: PySocks not installed"
+                        if last_error == "connection_failed":
+                            last_error = "socks_unavailable: PySocks not installed"
                         log.debug("%s route skipped: PySocks not installed", route.name)
                         continue
 
